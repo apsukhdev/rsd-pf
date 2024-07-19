@@ -1,0 +1,179 @@
+<div class="container">
+    <style type="text/css" media="print">
+    </style>
+    <!-- <h3>Monthly Report</h3> -->
+
+    <form #monthlyReportForm="ngForm">
+        <div class="panel panel-primary">
+            <div class="panel-heading">Monthly Report</div>
+            <div class="panel-body">
+                <div class="col-md-2 form-group">
+                    <label for="month" class="control-label">Select Month and Year</label>
+                    <input type="text" class="form-control" name="pfMonth" id="pfMonth" #pfMonthControl="ngModel"
+                        [(ngModel)]="pfMonth" bsDatepicker [bsConfig]="monthPickerConfig" placement="bottom">
+                </div>
+
+                <div class="col-md-4 form-group">
+                    <label for="category" class="control-label">Select Report Type</label>
+                    <select class="form-control" id="reportType" name="reportType" [(ngModel)]="reportType"
+                        #reportTypeControl="ngModel" onchange="clear()">
+                        <option value="0">Select</option>
+                        <option value="1">1. GIA 95% Teaching CPF-10% of Basic</option>
+                        <option value="2">2. GIA 75% Teaching CPF-10% of Basic</option>
+                        <option value="10">3. GIA 75% Non Teaching CPF-10% of Basic</option>
+                        <option value="3">4. GIA 95% Teaching EPF-12% of Basic</option>
+                        <option value="4">5. GIA 95% Non Teaching EPF-12% of Basic</option>
+                        <option value="5">6. Teaching Staff Regular-Management Account</option>
+                        <option value="6">7. Innovative Staff</option>
+                        <option value="7">8. Managment Education Staff</option>
+                        <option value="8">9. Management Non Teaching Staff</option>
+                        <option value="9">10. Casual Staff</option>
+                        <option value="11">11. Teaching Staff Regular-Management Account-3 Teachers</option>
+
+
+
+                    </select>
+                </div>
+                <div class="col-md-2 form-group">
+                    <label for="chequeNo" class="control-label">Cheque No</label>
+                    <input type="text" class="form-control" name="chequeNo" id="chequeNo" #chequeNoControl="ngModel"
+                        [(ngModel)]="chequeNo" onchange="clear()">
+                </div>
+                <div class="col-md-2 form-group">
+                    <label for="dated" class="control-label">Select Date</label>
+                    <input type="text" class="form-control" name="chequeDate" id="chequeDate"
+                        #chequeDateControl="ngModel" [(ngModel)]="chequeDate" bsDatepicker [bsConfig]="datePickerConfig"
+                        placement="bottom" onchange="clear()">
+                </div>
+                <div class="col-md-2 form-group">
+                    <label for="year" class="control-label">&nbsp;</label>
+                    <button type="button" (click)="getReport()" class="form-control btn-info">Generate</button>
+                </div>
+
+            </div>
+        </div>
+    </form>
+    <!-- {{monthlyReportForm.value|json}} -->
+
+    <div *ngIf="showLoadingIndicator">
+        <img src="{{loaderUrl}}" width="400px">
+    </div>
+    <div style="color:red">{{recordFound==0?'No Record Found':''}}</div>
+</div>
+
+<div id="printable" *ngIf=isGenerated>
+    <div class="container" id="print-section">
+        <p>&nbsp;</p>
+        <p>&nbsp;</p>
+        <p style="text-align:center"><b>RSD College Ferozepur City</b><br>
+            Monthly Statement of {{pfColHead}}- <b><u>{{pfMonth|date:'MMMM-yyyy'}}</u></b><br>
+            {{salaryHead}}</p>
+
+        <table class="table  border-dark  ">
+            <thead>
+                <tr>
+                    <th
+                        style="text-align: center;padding-top: 5px;padding-bottom: 5px;padding-left: 5px;padding-right: 5px;">
+                        S.No.</th>
+                    <th style="text-align: center;padding-left: 5px;padding-right: 5px;">Name of Employee</th>
+                    <th style="text-align: center;padding-left: 5px;padding-right: 5px;">Designation</th>
+                    <th style="text-align: center;padding-left: 5px;padding-right: 5px;">Basic Pay </th>
+                    <th style="text-align: center;padding-left: 5px;padding-right: 5px;"> Dearness<br /> Allowance </th>
+                    <th style="text-align: center;padding-left: 5px;padding-right: 5px;"> Gross Pay </th>
+                    <th style="text-align: center; ">Employee <br />Share
+                        @{{pfRate}}% </th>
+                    <th style="text-align: center;padding-left: 5px;padding-right: 5px;">Employer <br />Share
+                        <!-- @{{pfRate}}% -->
+                    </th>
+                    <th style="text-align: center;padding-left: 5px;padding-right: 5px;">Total {{pfColHead}} </th>
+                    <th style="text-align: center;padding-left: 5px;padding-right: 5px;"> FPS </th>
+                    <th style="text-align: center;padding-left: 5px;padding-right: 5px;">Remarks <br />(if any) </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr  *ngFor="let pf of empPF;let i =index">
+                    <td style="text-align:center;padding-right:5px">{{i+1}}</td>
+                    <td style="text-align: left;padding-left: 5px;">{{pf.empName}}</td>
+                    <td style="text-align: left;padding-left: 5px;padding-right: 5px;">{{pf.designation}} </td>
+                    <td style="text-align: right;padding-right: 5px;">{{pf.basicPay}} </td>
+                    <td style="text-align: right;padding-right: 5px;">{{pf.da}} </td>
+                    <td style="text-align: right;padding-right: 5px;">{{pf.grossPay}} </td>
+                    <td style="text-align: right;padding-right: 5px;">{{pf.employeeShare}} </td>
+                    <td style="text-align: right;padding-right: 5px;">{{pf.employerShare}}</td>
+                    <td style="text-align: right;padding-right: 5px;">{{pf.totalPF}}</td>
+                    <td style="text-align: right;padding-right: 5px;">{{pf.eps}}</td>
+                    <td></td>
+                </tr>
+            </tbody>
+
+            <tr>
+                <th colspan="3" style="text-align: right;padding-right: 5px;">Total</th>
+                <th style="text-align: right;padding-right: 5px;">{{basicPayTotal}}</th>
+                <th style="text-align: right;padding-right: 5px;">{{daTotal}}</th>
+                <th style="text-align: right;padding-right: 5px;">{{grossPayTotal}}</th>
+                <th style="text-align: right;padding-right: 5px;">{{employeeShareTotal}}</th>
+                <th style="text-align: right;padding-right: 5px;">{{employerShareTotal}}</th>
+                <th style="text-align: right;padding-right: 5px;">{{pfTotal}}</th>
+                <th style="text-align: right;padding-right: 5px;">{{epsTotal}}</th>
+                <th></th>
+            </tr>
+
+        </table>
+        <p>&nbsp;</p>
+        <div class="col-sm-6">
+            <div *ngIf=isAccountable>
+                <table class="table table-bordered border-dark">
+                    <tr>
+                        <td style="padding-right: 5px;padding-left: 5px;">A/c No.1</td>
+                        <td style="padding-right: 5px;padding-left: 5px;">Total EPF Share</td>
+                        <td style="text-align: right;padding-right: 5px;padding-left: 5px;">{{pfTotal}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding-right: 5px;padding-left: 5px;">A/c No.2</td>
+                        <td style="padding-right: 5px;padding-left: 5px;">0.5% of Basic-Admin Charges</td>
+                        <td style="text-align: right;padding-right: 5px;padding-left: 5px;">{{adminCharges}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding-right: 5px;padding-left: 5px;">A/c No.10</td>
+                        <td style="padding-right: 5px;padding-left: 5px;">Total EPS Share</td>
+                        <td style="text-align: right;padding-right: 5px;padding-left: 5px;">{{epsTotal}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding-right: 5px;padding-left: 5px;">A/c No.21</td>
+                        <td style="padding-right: 5px;padding-left: 5px;">0.5% of Basic-Admin Charges EDLIS</td>
+                        <td style="text-align: right;padding-right: 5px;padding-left: 5px;">{{adminCharges}}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="text-align: center;font-weight:bold;">Total</td>
+                        <td style="text-align: right;padding-right: 5px;padding-left: 5px;font-weight:bold;">
+                            {{pfTotal+adminCharges+epsTotal+adminCharges}}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <table width="300px" class="table table-bordered border-dark">
+                <tr>
+                    <td style="padding-right: 5px;padding-left: 5px;">Cheque No.</td>
+                    <td style="text-align: right;padding-right: 5px;">{{chequeNo}}</td>
+                </tr>
+                <tr>
+                    <td style="padding-right: 5px;padding-left: 5px;">Dated</td>
+                    <td style="text-align: right;padding-right: 5px;">{{chequeDate|date:'dd-MM-yyyy'}}</td>
+                </tr>
+                <tr>
+                    <td style="padding-right: 5px;padding-left: 5px;">Amount</td>
+                    <td *ngIf=isAccountable style="text-align: right;padding-right: 5px;">
+                        {{pfTotal+adminCharges+epsTotal+adminCharges}}</td>
+                    <td *ngIf=!isAccountable style="text-align: right;padding-right: 5px;">{{pfTotal}}</td>
+                </tr>
+            </table>
+        </div>
+        <p>&nbsp;</p>
+
+    </div>
+    <div class="container">
+        <button [useExistingCss]="true" printSectionId="print-section" ngxPrint class="btn btn-tool-bar"
+            style="float:right"><span class="glyphicon glyphicon-print"></span></button>
+    </div>
+</div>

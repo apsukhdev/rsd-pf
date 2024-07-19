@@ -1,0 +1,347 @@
+import { Component, OnInit } from '@angular/core';
+import { NgForm, FormBuilder, FormArray, FormControl, FormGroup } from '@angular/forms';
+import { FeeService } from './fee.service';
+import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
+import { UserIds } from '../model/enum/users';
+import { environment } from 'src/environments/environment';
+@Component({
+  selector: 'app-fee-report',
+  templateUrl: './fee-report.component.html',
+  styleUrls: ['./fee-report.component.css']
+})
+
+export class FeeReportComponent implements OnInit {
+
+  classes: any;
+  sessions: any;
+  report: any;
+  selectedClassIds: any;
+  selectedSessionName?: string;
+  totalAmountReceived: number = 0;
+  userId?: string;
+  button?: string;
+  isTotal: boolean = false;
+  isAccountWise: boolean = false;
+  isHeadWise: boolean = false;
+  headsAmount: any;
+  transposed: any;
+  total: number = 0;
+  feeForm: FormGroup;
+  schemeHead?: string;
+  showLoadingIndicator: boolean = false;
+  isGenerated: boolean = false;
+  loaderUrl: string;
+  constructor(private feeService: FeeService, private fb: FormBuilder) {
+    this.loaderUrl = environment.loaderUrl;
+    this.feeForm = this.fb.group({
+      // classIds: FormArray,
+      classIds: this.fb.array([]),
+      selectedClassIds: this.fb.array([]),
+      sessionId: ['-1'],
+      userId: ['-1'],
+      startDate: [],
+      endDate: [],
+      selectAll: [false],
+      category: ['-1'],
+    });
+    var dt = new Date();
+    this.datePickerConfig = Object.assign({},
+      {
+        containerClass: 'theme-dark-blue',
+        showWeekNumbers: false,
+        minDate: new Date(dt.getDay() - 20880),
+        maxDate: new Date(),
+        dateInputFormat: 'DD-MM-YYYY',
+      });
+    this.feeForm.controls['startDate'].setValue(new Date());
+    var dt = new Date();
+    this.datePickerConfig = Object.assign({},
+      {
+        containerClass: 'theme-dark-blue',
+        showWeekNumbers: false,
+        minDate: new Date(dt.getDay() - 280),
+        maxDate: new Date(),
+        dateInputFormat: 'DD-MM-YYYY',
+      });
+    this.feeForm.controls['endDate'].setValue(new Date());
+  }
+
+  datePickerConfig?: Partial<BsDatepickerConfig>;
+
+
+  ngOnInit(): void {
+    this.refreshList();
+
+  }
+  refreshList() {
+    //  this.showLoadingIndicator = true;
+
+    this.isGenerated = true;
+
+    this.button = "Generate"
+    this.feeService.getClasses().subscribe((res: any) => {
+      this.classes = res;
+      this.initializeForm();
+    })
+    this.feeService.getSessions().subscribe((res: any) => {
+      this.sessions = res;
+      this.feeForm.get('sessionId')?.valueChanges.subscribe(sessionId => {
+        const selectedSession = this.sessions.find((session: any) => session.sessionId === sessionId);
+        this.selectedSessionName = selectedSession ? selectedSession.sessionName : "";
+      });
+    })
+  }
+
+  initializeForm() {
+    //const formArray = this.fb.array([]);
+    const formArray = this.feeForm.get('classIds') as FormArray;
+
+    this.classes.forEach((item: any) => {
+      formArray.push(this.fb.group({
+        classId: item.classId,
+        className: item.className,
+        isChecked: this.fb.control(item.isChecked === 'true'),
+        rank: item.rank,
+        scheme: item.scheme,
+        category: item.category,//ug/pg
+      }));
+    });
+    this.feeForm.setControl('classIds', formArray); //this.feeForm.addControl('classIds', formArray);//both are same
+  }
+  onSubmit(): void {
+    this.setBooleans();
+    this.showLoadingIndicator = true;
+    this.feeService.getClassesFee(this.feeForm.value).subscribe((res: any) => {
+      if (res.length > 0)
+        this.totalAmountReceived = res[0].total;
+      //      console.log('response ', res)
+      this.isTotal = true;
+      this.showLoadingIndicator = false;
+    });
+
+  }
+  getAccountWiseFee(): void {
+    this.setBooleans();
+    this.showLoadingIndicator = true;
+    this.feeService.getClassesFeeAccountWise(this.feeForm.value).subscribe((res: any) => {
+      if (res.length > 0)
+        // console.log('response :', res)
+        this.isTotal = false;
+      this.isHeadWise = false;
+      this.isAccountWise = true;
+      this.headsAmount = res;
+      this.transposeArray();
+      // console.log('transpose :',this.transposed);
+      //this.headsAmount = res;
+      this.getTotal();
+      this.showLoadingIndicator = false;
+    });
+  }
+  getHeadWiseFee(): void {
+    this.setBooleans();
+    this.showLoadingIndicator = true;
+    this.feeService.getClassesFeeHeadWise(this.feeForm.value).subscribe((res: any) => {
+      if (res.length > 0) {
+        // console.log('response :', res)
+        this.isHeadWise = true;
+        this.isAccountWise = false;
+        this.isTotal = false;
+        this.headsAmount = res;
+        //this.transposed = this.transposeArray(res);
+        this.transposeArray();
+        console.log('transpose :', this.transposed);
+        this.getTotal();
+        this.showLoadingIndicator = false;
+      }
+
+
+    });
+  }
+  /* for transpose starts here */
+  transposeArray() {
+    this.transposed = [
+      { property: 'head', value: this.headsAmount.map((item: any) => item.head) },
+      { property: 'amount', value: this.headsAmount.map((item: any) => item.amount) }
+    ]
+    //console.log('transposed ',this.transposed);
+  }
+  /* for transpose ends here */
+  toggleSelectAll() {
+    const selectAllControl = this.feeForm.get('selectAll');
+    if (selectAllControl?.value === true) {
+      this.schemeHead = 'Self Finance'
+    }
+    else {
+      this.schemeHead = "Grant in Aid";
+    }
+
+    const checkboxesArray = this.feeForm.get('classIds') as FormArray;
+    // console.log('checkbox array', checkboxesArray);
+    checkboxesArray.controls.forEach(checkbox => {
+      const scheme = checkbox.get('scheme')?.value.toLowerCase();
+      if (scheme === 'self') {
+        checkbox.get('isChecked')?.setValue(selectAllControl?.value);
+
+      } else {
+        checkbox.get('isChecked')?.setValue(!selectAllControl?.value);
+
+      }
+    });
+    this.getSelectedClassIds();
+  }
+  selectCheckBoxes() {
+    const comboCategory = this.feeForm.get('category')?.value;
+    const checkboxesArray = this.feeForm.get('classIds') as FormArray;
+    //deselecting all checkboxes
+    checkboxesArray.controls.forEach(checkbox => {
+      checkbox.get('isChecked')?.setValue(false);
+    });
+    if (comboCategory === 'ug') {
+      this.schemeHead = "All Under Graduate"
+      checkboxesArray.controls.forEach(checkbox => {
+        const category = checkbox.get('category')?.value.toLowerCase();
+        if (category === 'ug') {
+          checkbox.get('isChecked')?.setValue(true);
+        }
+      });
+    }
+
+    else if (comboCategory === 'pg') {
+      this.schemeHead = "All Post Graduate"
+      checkboxesArray.controls.forEach(checkbox => {
+        const category = checkbox.get('category')?.value.toLowerCase();
+        if (category === 'pg') {
+          checkbox.get('isChecked')?.setValue(true);
+        }
+      });
+    }
+    //Under Graduate Grant in Aid
+    else if (comboCategory === 'uggia') {
+      this.schemeHead = "Under Graduate Grant In Aid"
+      checkboxesArray.controls.forEach(checkbox => {
+        const category = checkbox.get('category')?.value.toLowerCase();
+        const scheme = checkbox.get('scheme')?.value.toLowerCase();
+        if (category === 'ug' && scheme === 'gia') {
+          checkbox.get('isChecked')?.setValue(true);
+        }
+      });
+    } else if (comboCategory === 'ugsf') {
+      this.schemeHead = "Under Graduate Self Finance"
+      checkboxesArray.controls.forEach(checkbox => {
+        const category = checkbox.get('category')?.value.toLowerCase();
+        const scheme = checkbox.get('scheme')?.value.toLowerCase();
+        if (category === 'ug' && scheme === 'self') {
+          checkbox.get('isChecked')?.setValue(true);
+        }
+      });
+    } else if (comboCategory === 'pgsf') {
+      this.schemeHead = "Post Graduate Self Finance"
+      checkboxesArray.controls.forEach(checkbox => {
+        const category = checkbox.get('category')?.value.toLowerCase();
+        const scheme = checkbox.get('scheme')?.value.toLowerCase();
+        if (category === 'pg' && scheme === 'self') {
+          checkbox.get('isChecked')?.setValue(true);
+        }
+      });
+    } else if (comboCategory === 'all') {
+      checkboxesArray.controls.forEach(checkbox => {
+        this.schemeHead = "All Classes"
+        checkbox.get('isChecked')?.setValue(true);
+      });
+    }
+    else {
+      checkboxesArray.controls.forEach(checkbox => {
+        this.schemeHead = "All Classes"
+        checkbox.get('isChecked')?.setValue(false);
+      });
+    }
+
+
+    this.getSelectedClassIds();
+
+  }
+  setBooleans() {
+    this.isAccountWise = this.isHeadWise = false;
+  }
+
+  getSelectedClassIds() {
+    this.setBooleans();
+    this.selectedClassIds = this.feeForm.value.classIds
+      .filter((checkbox: any) => checkbox.isChecked)
+      .map((checkbox: any) => checkbox.classId);
+
+    // console.log('Selected classIds:', this.selectedClassIds);
+
+
+    const selectedClassIdsArray = this.feeForm.get('selectedClassIds') as FormArray;
+
+    // Clear existing values
+    selectedClassIdsArray.clear();
+    this.selectedClassIds.forEach((classId: any) => {
+      selectedClassIdsArray.push(this.fb.control(classId));
+    });
+    this.feeForm.addControl('selectedClassIds', selectedClassIdsArray);
+
+    //console.log('selected class ids ',this.feeForm.get('selectedClassIds')?.value.length);
+
+
+  }
+  onCheckChange(event: any) {
+    const formArray: FormArray = this.feeForm.get('classId') as FormArray;
+
+    /* Selected */
+    if (event.target.checked) {
+      // Add a new control in the arrayForm
+      formArray.push(new FormControl(event.target.value));
+    }
+    /* unselected */
+    else {
+      // find the unselected element
+      let i: number = 0;
+
+      formArray.controls.forEach((ctrl: any) => {
+        if (ctrl.value == event.target.value) {
+          // Remove the unselected element from the arrayForm
+          formArray.removeAt(i);
+          return;
+        }
+        i++;
+      });
+    }
+  }
+  getTotal() {
+    this.total = 0;
+    for (var i = 0; i < this.headsAmount.length; i++) {
+      this.total += parseFloat(this.headsAmount[i].amount);
+    }
+  }
+  onPrint(divName: any): void {
+    const printContents = document.getElementById(divName)?.innerHTML;
+    const originalContents = document.body.innerHTML;
+    document.body.innerHTML = printContents !== undefined ? printContents : 'unable to get data to print';
+    window.print();
+    document.body.innerHTML = originalContents;
+  }
+  getUserDisplayName(): string {
+    const userId = this.feeForm.get('userId')?.value;
+
+    switch (userId) {
+      case UserIds.RakeshKumar:
+        return 'Rakesh Kumar';
+      case UserIds.JaswantHanda:
+        return 'Jaswant Handa';
+      case UserIds.All:
+        return 'All';
+      default:
+        return '';
+    }
+  }
+  getSessionDisplayName(): string {
+    const sessionId = this.feeForm.get('sessionId')?.value;
+    if (sessionId === '-1')
+      return 'All'
+    else
+      return sessionId
+
+  }
+}

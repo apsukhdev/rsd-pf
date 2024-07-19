@@ -1,0 +1,35 @@
+body{
+    margin-left:1000px;
+}
+td,th{
+    padding: 10px 10px 10px 10px;
+}
+.head{
+    font-size: 24px;
+    text-align: center;
+}
+.head1{
+    font-size: 14px;
+    text-align: center;
+}
+.col1{
+    float:left;
+    font-weight: bold;
+    font-size:14px;
+}
+.col2{
+    float:right;
+    font-weight: bold;
+    font-size:14px!important
+}
+.table-bordered {
+    border: 1px solid black !important;
+}
+th{
+    border: 1px solid black !important;
+    padding-left: 5px;padding-right: 5px;
+}
+td {
+    border: 1px solid black !important;
+    padding-left: 5px;padding-right: 5px;
+}

@@ -1,0 +1,137 @@
+import { Component, OnInit } from '@angular/core'
+import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
+import { NgForm } from '@angular/forms';
+import { EmployeeService } from '../employee.service';
+import { ReportService } from '../report.service';
+import { EmployeePF } from 'src/app/model/view/employee-pf';
+import { DatePipe } from '@angular/common';
+import { NgxPrintModule } from 'ngx-print';
+import { Event, Router, NavigationStart, NavigationEnd, RouterEvent } from '@angular/router';
+import { environment } from 'src/environments/environment';
+import { ArrearService } from '../arrear.service';
+import Swal from 'sweetalert2';
+import { Interest } from 'src/app/model/entity/interest';
+@Component({
+  selector: 'app-arrear',
+  templateUrl: './arrear.component.html',
+  styleUrls: ['./arrear.component.css']
+})
+export class ArrearComponent implements OnInit {
+  id:number;
+  month: Date;
+  showLoadingIndicator: boolean = false;
+  reportType:string='0';
+  empName: string = '';
+  isGenerated: boolean = false;
+  empId: number = 0;
+  employees: any;
+  arrears:any;
+  selectedArrear:any;
+  amount: number;
+  button:string='';
+  recordFound:number=-1;
+  monthPickerConfig?: Partial<BsDatepickerConfig>;
+  constructor(private employeeService: EmployeeService, private reportService: ReportService, private arrearService: ArrearService, private _router: Router) {
+    var dt = new Date();
+    this.monthPickerConfig={
+      containerClass: 'theme-dark-blue',
+      minMode: 'month',
+      adaptivePosition: true,
+      dateInputFormat: 'MMMM YYYY',
+    }
+    this.month = new Date();
+    this.amount=0;
+    this.id=0;
+  }
+  ngOnInit(): void {
+   // this.isGenerated = false;
+    /*this.employeeService.getEmployeeList().subscribe((res) => {
+      this.employees = res;
+    });*/
+    //this.showLoadingIndicator=false;
+    //this.refreshList();
+    this.button=" Save " ;
+  }
+  refreshList() {
+    this.button=" Save " ;
+    this.id=0;
+    this.showLoadingIndicator=true;
+    this.isGenerated = false;
+    this.amount=0;
+    this.month = new Date();
+    this.arrearService.getArrearByEmpId(this.empId).subscribe((res=>{
+      this.arrears=res;
+      if(res.length>0){
+        this.isGenerated=true;
+        this.recordFound=res.length;
+      }
+      else{
+        this.isGenerated=false;
+        this.recordFound=0;
+      }
+    }))
+  }
+  getEmployees(e:any):void{
+    this.employeeService.reportType=this.reportType;
+    this.isGenerated=false;
+    //this.recordFound=0;
+    this.employeeService.getEmployeeListWithReportType().subscribe((res) => {
+    this.employees = res;
+   });
+  }
+  getReport(): void {
+    this.showLoadingIndicator = true;
+    this.refreshList();
+    
+    /*this.arrearService.getArrearByEmpId(this.empId).subscribe((res) => {
+      this.arrears = res;
+     });*/
+    
+  }
+  onSubmit(form: NgForm): void {
+    //console.log('form submitted');
+    if (this.id == 0 || this.id == null) {
+      this.arrearService.post(form.value).subscribe((res) => {
+        Swal.fire({
+          title: 'Saved!',
+          text: 'Record Saved Successfully ',
+          icon: 'success',
+          confirmButtonText: 'Ok'
+        })
+        this.refreshList();
+
+      });
+    }
+    else {
+      this.arrearService.update(this.id,form.value).subscribe((res) => {
+        Swal.fire({
+          title: 'Saved!',
+          text: 'Record Updated Successfully ',
+          icon: 'success',
+          confirmButtonText: 'Ok'
+        })
+        this.refreshList();
+
+      });
+    }
+  }
+  edit(arrear:any){
+    this.selectedArrear=arrear;
+    this.id=arrear.id;
+    this.empId=arrear.empId;
+    this.amount=arrear.amount;
+    this.month=new Date(arrear.month);
+    this.button=" Update " ;
+    
+  }
+  delete(_id:string){
+      if(confirm('Are you sure to delete this record?')==true){
+        this.arrearService.delete(_id).subscribe((res)=>{
+         // this.resetForm(form);
+          this.refreshList();
+         // alert('record deleted successfully'); 
+        });
+      }
+    }
+
+}

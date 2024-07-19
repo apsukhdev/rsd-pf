@@ -1,0 +1,266 @@
+<div class="container">
+    <style type="text/css" media="print">
+    </style>
+    <form #annualReportForm="ngForm">
+        <div class="panel panel-primary">
+            <div class="panel-heading">Annual Report</div>
+            <div class="panel-body">
+                <div class="col-md-4 form-group">
+                    <label for="category" class="control-label">Select Report Type</label>
+                    <select class="form-control" id="reportType" name="reportType" [(ngModel)]="reportType"
+                        #reportTypeControl="ngModel" (change)="getEmployees($event)">
+                        <option value="0">Select</option>
+                        <option value="1">GIA 95% Teaching CPF-10% of Basic</option>
+                        <option value="2">GIA 75% Teaching CPF-10% of Basic</option>
+                        <option value="10">GIA 75% Non Teaching CPF-10% of Basic</option>
+                        <option value="3">GIA 95% Teaching EPF-12% of Basic</option>
+                        <option value="4">GIA 95% Non Teaching EPF-12% of Basic</option>
+                        <option value="5">Teaching Staff Regular-Management Account</option>
+                        <option value="6">Innovative Staff</option>
+                        <option value="7">Managment Education Staff</option>
+                        <option value="8">Management Non Teaching Staff</option>
+                        <option value="9">Casual Staff</option>
+                        <option value="11">Teaching Staff Regular-Management Account-3 Teachers</option>
+                    </select>
+                </div>
+                <div class="col-md-4 form-group">
+                    <label for="employee" class="control-label">Select Employee for Report</label>
+                    <select class="form-control" id="empId" name="empId" [(ngModel)]="empId" #empIdControl="ngModel">
+                        <option value="0">Select</option>
+                        <option *ngFor="let emp of employees" [value]="emp.id">
+                            {{emp.empName}}, {{emp.department}}, {{emp.designation}}
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-2 form-group">
+                    <label for="month" class="control-label">Select Start Month</label>
+                    <input type="text" class="form-control" name="pfStartMonth" id="pfStartMonth"
+                        #pfStartMonthControl="ngModel" [(ngModel)]="pfStartMonth" bsDatepicker
+                        [bsConfig]="monthPickerConfig" placement="bottom">
+                </div>
+                <div class="col-md-2 form-group">
+                    <label for="month" class="control-label">Select End Month</label>
+                    <input type="text" class="form-control" name="pfEndMonth" id="pfEndMonth"
+                        #pfEndMonthControl="ngModel" [(ngModel)]="pfEndMonth" bsDatepicker
+                        [bsConfig]="monthPickerConfig" placement="bottom">
+                </div>
+            </div>
+            <div class="panel-footer">
+                <div class="form-group col-sm-3">
+                    <button type="button" (click)="getReport()" class="btn btn-info">Annual Report Individual</button>
+                </div>
+
+                <div class="form-group col-sm-3">
+                    <button type="button" (click)="getReportConsolidated()" class="btn btn-primary">Annual Report
+                        Consolidated</button>
+                </div>
+                <p>&nbsp;</p>
+            </div>
+        </div>
+    </form>
+    <!-- {{annualReportForm.value|json}} -->
+    <div *ngIf="showLoadingIndicator">
+        <img src="{{loaderUrl}}" width="400px">
+    </div>
+    <div style="color:red">{{recordFound==0?'No Record Found':''}}</div>
+</div>
+<!-- annual report -->
+<div id="printable" *ngIf="isGenerated && isAnnualReport">
+    <div class="container" id="print-section">
+        <p>&nbsp;</p>
+        <p class="head"><b>RSD College Ferozepur City</b></p>
+        <p>
+            <span class="col1">EPF/CPF Statement (Employee Wise)</span>
+            <span class="col2">Financial Year {{pfStartMonth|date:'yyyy'}}-{{pfEndMonth|date:'yyyy'}}</span>
+        </p>
+        <p>&nbsp;</p>
+        <p>
+            <span class="head2"> PF Statement of <u><b>{{empName}}</b></u> - for the Period
+                <b><u>{{pfStartMonth|date:'MMMM yyyy'}} to
+                        {{pfEndMonth|date:'MMMM yyyy'}}</u></b>
+            </span>
+        </p>
+        <p>&nbsp;</p>
+        <div class="col-md-12">
+            <table style="border: 1px solid black;" rules="cols">
+                <thead>
+                    <tr style="border: 1px solid black;">
+                        <th
+                            style="text-align: center;padding-top: 5px;padding-bottom: 5px;padding-left: 5px;padding-right: 5px;border: 1px solid black;">
+                            S.No.</th>
+                        <th style="text-align: center;padding-left: 5px;padding-right: 5px;">For the Period</th>
+                        <th style="text-align: center;padding-left: 5px;padding-right: 5px;">Basic Pay</th>
+                        <th style="text-align: center;padding-left: 5px;padding-right: 5px;">Employee Share </th>
+                        <th style="text-align: center;padding-left: 5px;padding-right: 5px;"> Employer Share </th>
+                        <th style="text-align: center;padding-left: 5px;padding-right: 5px;"> Total </th>
+                        <th style="text-align: center;padding-left: 5px;padding-right: 5px;"> FPS (if any)</th>
+                        <th style="text-align: center;padding-left: 5px;padding-right: 5px;"> Grand Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="border: 1px solid black;" *ngFor="let pf of empPF;let i =index">
+                        <td class="text-right">{{i+1}}</td>
+                        <td>{{pf.pfDate|date:'MMMM yyyy'}} </td>
+                        <td class="text-right">{{pf.basicPay}} </td>
+                        <td class="text-right">{{pf.employeeShare}} </td>
+                        <td class="text-right">{{pf.employerShare}} </td>
+                        <td class="text-right">{{pf.totalPF}} </td>
+                        <td class="text-right">{{pf.eps}} </td>
+                        <td class="text-right">{{pf.totalPF+pf.eps}} </td>
+                    </tr>
+                    <tr style="border: 1px solid black;">
+                        <th colspan="5">Total Arrear</th>
+                        <th class="text-right">{{totalArrear}}</th>
+                        <th></th>
+                        <th class="text-right">{{totalArrear}}</th>
+                    </tr>
+                    <tr style="border: 1px solid black;">
+                        <th colspan="2">Total</th>
+                        <th class="text-right">{{totalBasicPay}}</th>
+                        <th class="text-right">{{totalEmployeeShare}}</th>
+                        <th class="text-right">{{totalEmployerShare}}</th>
+                        <th class="text-right">{{totalPF+totalArrear}}</th>
+                        <th class="text-right">{{totalFPS}}</th>
+                        <th class="text-right">{{totalGrand+totalArrear}}</th>
+                    </tr>
+                    <tr style="border: 1px solid black;">
+                        <th colspan="7">Total Interest</th>
+                        <th class="text-right">{{totalInterest}}</th>
+                    </tr>
+                    <!-- <tr style="border: 1px solid black;">
+                    <th colspan="6">Total Arrear</th>
+                    <th class="text-right">{{totalArrear}}</th>
+                </tr> -->
+                    <tr style="border: 1px solid black;">
+                        <th colspan="7">Grand Total</th>
+                        <th class="text-right">{{totalGrand+totalInterest+totalArrear}}</th>
+                    </tr>
+            </table>
+        </div>
+        <p>&nbsp;</p>
+        <!-- interest table-->
+        <div class="col-md-6" *ngIf="totalInterest>0">
+            <h4>Interest Detail</h4>
+            <table style="border: 1px solid black;" rules="cols">
+                <thead>
+                    <tr style="border: 1px solid black;">
+                        <th
+                            style="text-align: center;padding-top: 5px;padding-bottom: 5px;padding-left: 5px;padding-right: 5px;border: 1px solid black;">
+                            S.No.</th>
+                        <th>For the Period</th>
+                        <th style="text-align: center;padding-left: 5px;padding-right: 5px;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="border: 1px solid black;" *ngFor="let int of interest;let i =index">
+                        <td class="text-center">{{i+1}}</td>
+                        <td>{{int.month|date:'MMMM yyyy'}}</td>
+                        <td class="text-right">{{int.amount}} </td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="2">Total</th>
+                        <th class="text-right">{{totalInterest}}</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <!-- arrear table-->
+        <div class="col-md-6" *ngIf="totalArrear>0">
+            <h4>Arrear Detail</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>
+                            S.No.</th>
+                        <th>For the Period</th>
+                        <th style="text-align: center;padding-left: 5px;padding-right: 5px;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let arrear of arrears;let i =index">
+                        <td>{{i+1}}</td>
+                        <td>{{arrear.month|date:'MMMM yyyy'}}</td>
+                        <td class="text-right">{{arrear.amount}} </td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="2">Total</th>
+                        <th class="text-right">{{totalArrear}}</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="container">
+            <button [useExistingCss]="true" printSectionId="print-section" ngxPrint class="btn btn-tool-bar"
+                style="float:right"><span class="glyphicon glyphicon-print"></span></button>
+        </div>
+    </div>
+</div>
+<!-- annual report consolidated-->
+<div id="printable" *ngIf="isGenerated && isAnnualReportConsolidated">
+    <div class="container" id="print-section">
+        <p>&nbsp;</p>
+        <p class="head"><b>RSD College Ferozepur City</b></p>
+        <p>
+            <span class="col1">EPF/CPF Statement Consolidated</span>
+            <span class="col2">Financial Year {{pfStartMonth|date:'yyyy'}}-{{pfEndMonth|date:'yyyy'}}</span>
+        </p>
+        <p>&nbsp;</p>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th
+                        style="text-align: center;padding-top: 5px;padding-bottom: 5px;padding-left: 5px;padding-right: 5px;">
+                        S.No.</th>
+                    <th class="text-center">For the Period</th>
+                    <th class="text-center">Basic Pay</th>
+                    <th style="text-align: center;padding-left: 5px;padding-right: 5px;">Employee Share </th>
+                    <th style="text-align: center;padding-left: 5px;padding-right: 5px;"> Employer Share </th>
+                    <th class="text-center"> Arrear (if any) </th>
+                    <th class="text-center"> Interest (if any) </th>
+                    <th style="text-align: center;padding-left: 5px;padding-right: 5px;"> Total </th>
+                    <th style="text-align: center;padding-left: 5px;padding-right: 5px;"> FPS (if any)</th>
+                    <th style="text-align: center;padding-left: 5px;padding-right: 5px;"> Grand Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="border: 1px solid black;" *ngFor="let pf of empPF;let i =index">
+                    <td class="text-center">{{i+1}}</td>
+                    <td class="text-left">{{pf.empName}} </td>
+                    <td class="text-right">{{pf.basicPayTotal}} </td>
+                    <td class="text-right">{{pf.employeeShareTotal}} </td>
+                    <td class="text-right">{{pf.employerShareTotal}} </td>
+                    <td class="text-right">{{pf.arrear}}</td>
+                    <td class="text-right">{{pf.interest}}</td>
+                    <td class="text-right">{{pf.employeeShareTotal+pf.employerShareTotal+pf.arrear+pf.interest}} </td>
+                    <td class="text-right">{{pf.pfEPS}}</td>
+                    <td class="text-right">
+                        {{pf.employeeShareTotal+pf.employerShareTotal+pf.arrear+pf.interest+pf.pfEPS}} </td>
+                </tr>
+                <!-- </tbody>
+            <tfoot> -->
+                <tr>
+                    <th colspan="2" class="text-right">Total</th>
+                    <th class="text-right">{{totalBasicPay}}</th>
+                    <th class="text-right">{{totalEmployeeShare}}</th>
+                    <th class="text-right">{{totalEmployerShare}}</th>
+                    <th class="text-right">{{totalArrear}}</th>
+                    <th class="text-right">{{totalInterest}}</th>
+                    <th class="text-right">{{totalEmployeeShare+totalEmployerShare+totalArrear+totalInterest}}</th>
+                    <th class="text-right">{{fpsTotalConsolidated}}</th>
+                    <th class="text-right">
+                        {{totalEmployeeShare+totalEmployerShare+totalArrear+totalInterest+fpsTotalConsolidated}}</th>
+                </tr>
+            </tbody>
+        </table>
+        <p>&nbsp;</p>
+
+    </div>
+    <div class="container">
+        <button [useExistingCss]="true" printSectionId="print-section" ngxPrint class="btn btn-tool-bar"
+            style="float:right"><span class="glyphicon glyphicon-print"></span></button>
+    </div>
+</div>

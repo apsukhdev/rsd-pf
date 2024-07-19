@@ -1,0 +1,160 @@
+<div class="container">
+    <h3>FD Master</h3>
+    <form ngNativeValidate #fdForm="ngForm"  (ngSubmit)="onSubmit(fdForm)">
+        <div class="panel panel-primary">
+            <div class="panel-heading">{{title}}</div>
+            <div class="panel-body">
+                <div class="row">
+                <div class="col-md-3 form-group">
+                    <label for="dated" class="control-label">Date</label>
+                    <input type="text" class="form-control" bsDatepicker [bsConfig]="datePickerConfig" id="dated"
+                        name="dated" [(ngModel)]="dated" placement="bottom">
+                </div>
+                <div class="col-md-9 form-group">
+                    <label for="bankName" class="control-label">Bank Name</label>
+                    <input type="text" class="form-control" name="bankName" id="bankName" [(ngModel)]="bankName" #bankNameControl="ngModel">
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="fdrNo" class="control-label">FDR No.</label>
+                    <input type="text" class="form-control" name="fdrNo" id="fdrNo" [(ngModel)]="fdrNo">
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="roi" class="control-label">Rate of Interest</label>
+                    <input type="text" class="form-control" name="roi" id="roi" [(ngModel)]="roi">
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="startDate" class="control-label">Start Date</label>
+                    <input type="text" class="form-control" bsDatepicker [bsConfig]="datePickerConfig" id="startDate"
+                        name="startDate" [(ngModel)]="startDate" placement="bottom" (blur)="calculateDuration()">
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="fdrAmount" class="control-label">FDR Amount</label>
+                    <input type="text" class="form-control" name="fdrAmount" id="fdrAmount" [(ngModel)]="fdrAmount" (blur)="calculateDuration()">
+                </div>
+
+                <div class="col-md-3 form-group">
+                    <label for="endDate" class="control-label">End Date</label>
+                    <input type="text" class="form-control" bsDatepicker [bsConfig]="datePickerConfig" id="endDate"
+                        name="endDate" [(ngModel)]="endDate" placement="bottom" (blur)="calculateDuration()">
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="duration" class="control-label">Duration</label>
+                    <input type="text" class="form-control" name="duration" id="duration" [(ngModel)]="duration">
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="maturityAmount" class="control-label">Maturity Amount</label>
+                    <input type="text" class="form-control" name="maturityAmount" id="maturityAmount"
+                        [(ngModel)]="maturityAmount" (change)="calculateInterest()">
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="interestEarned" class="control-label">Interest Earned</label>
+                    <input type="text" class="form-control" name="interestEarned" id="interestEarned"
+                        [(ngModel)]="interestEarned">
+                </div>
+               
+                </div>
+                <div id="closing" class="well form-group collapse">
+                    <div class="row">
+                        <div class="col-md-2 form-group">
+                            <label for="closingDate" class="control-label">Closing Date</label>
+                            <input type="text" class="form-control" bsDatepicker [bsConfig]="datePickerConfig" id="closingDate"
+                                name="closingDate" [(ngModel)]="closingDate" placement="top">
+                        </div>
+                        <div class="col-md-2 form-group">
+                            <label for="actualMaturityAmount" class="control-label">Act. Maturity Amt.</label>
+                            <input type="number" class="form-control" name="actualMaturityAmount"
+                                id="actualMaturityAmount" [(ngModel)]="actualMaturityAmount" (change)="calculateActualInterestEarned()">
+                        </div>
+                        <div class="col-md-2 form-group">
+                            <label for="actualInterestEarned" class="control-label">Act. Interest Earned</label>
+                            <input type="number" class="form-control" name="actualInterestEarned"
+                                id="actualInterestEarned" [(ngModel)]="actualInterestEarned">
+                        </div>
+                         <div class="col-md-2 form-group">
+                            <label for="fdrStatus" class="control-label">FDR Status</label>
+                            <select class="form-control" id="status" name="status" [(ngModel)]="status"
+                                #reportTypeControl="ngModel" onchange="clear()">
+                                <option value="">Select</option>
+                                <option value="New">New</option>
+                                <option value="Renew">Renew</option>
+                                <option value="Closed">Closed</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label for="remarks" class="control-label">Remarks</label>
+                            <input type="text" class="form-control" name="remarks"
+                                id="remarks" [(ngModel)]="remarks">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-footer">
+                <div class="col-md-2 form-group">
+                    <button type="submit" class="btn btn-info form-control" name="submit" id="submit"
+                        value="save">{{button}}</button>
+                </div>
+                <div class="col-md-2 form-group">
+                    <button type="reset" class="btn btn-danger form-control">Clear</button>
+                </div>
+                <p> <input name="id" id="id" type="hidden" [(ngModel)]="id">
+                    <input name="empId" id="empId" type="hidden" [(ngModel)]="empId">
+                    <br/><br/>
+                </p>
+            </div>
+        </div>
+        <div *ngIf="showLoadingIndicator">
+            <img src="{{loaderURL}}" width="400px">
+        </div>
+        <div style="color:red">{{recordFound==0?'No Record Found':''}}</div>
+        <div *ngIf=isGenerated>
+        </div>
+    </form>
+    <!-- {{fdForm.value|json}} -->
+</div>
+<div class="container-fluid">
+    <div class="col-md-12 form-group">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>FDR No.</th>
+                    <th>Bank Name</th>
+                    <th>Amount</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Duration</th>
+                    <th title="Rate of Interest">ROI</th>
+                    <th title="Maturity Amount">Mat. Amt.</th>
+                    <th title="Interest Earned">Int. Earned</th>
+                    <th>Closing Date</th>
+                    <th title="Actual Maturity Amount">Act. Maturity Amt.</th>
+                    <th title="Actual Interest Earned">Act. Int. Earned</th>
+                    <th>Status</th>
+                    <th colspan="4">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let f of fd;let i=index">
+                    <td scope="row">{{i+1}}</td>
+                    <td>{{f.fdrNo}}</td>
+                    <td>{{f.bankName}}</td>
+                    <td>{{f.fdrAmount}}</td>
+                    <td>{{f.startDate|date:'dd-MM-yyyy'}}</td>
+                    <td>{{f.endDate|date:'dd-MM-yyyy'}}</td>
+                    <td>{{f.duration}}</td>
+                    <td>{{f.roi}}</td>
+                    <td>{{f.maturityAmount}}</td>
+                    <td>{{f.interestEarned}}</td>
+                    <td>{{f.closingDate|date:'dd-MM-yyyy'}}</td>
+                    <td>{{f.actualMaturityAmount}}</td>
+                    <td>{{f.actualInterestEarned}}</td>
+                    <td>{{f.status}}</td>
+                    <td><a (click)="copy(f)" title="Copy"><span class="glyphicon glyphicon-copy"></span></a></td>
+                    <td><a (click)="close(f.id)" title="Close"><span class="glyphicon glyphicon-folder-close"></span></a></td>
+                    <td><a (click)="edit(f)" title="Edit"><span class="glyphicon glyphicon-edit"></span></a></td>
+                    <td><a (click)="delete(f.id)" title="Delete"><span class="glyphicon glyphicon-trash"></span></a></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

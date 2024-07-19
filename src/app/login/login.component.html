@@ -1,0 +1,37 @@
+﻿<p>&nbsp;</p>
+
+<div class="col-md-4  mt-5  center" >
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <div class="panel panel-default">
+            <div class="panel-heading">RSD College Ferozepur</div>
+            <div class="panel-body">
+                <div class="sm-3 form-group" [class.has-error]="f['username'].invalid && f['username'].touched"
+                    [class.has-success]="f['username'].valid">
+                    <label class="control-label">Username</label>
+                    <input type="text" formControlName="username" class="form-control"
+                        [ngClass]="{ 'is-invalid': submitted && f['username'].errors }" />
+                    <span class="help-block" *ngIf="f['username'].invalid && f['username'].touched">
+                        User Name is required
+                    </span>
+                </div>
+                <div class="sm-3 form-group" [class.has-error]="f['password'].invalid && f['password'].touched"
+                    [class.has-success]="f['password'].valid">
+                    <label class="control-label">Password</label>
+                    <input type="password" formControlName="password" class="form-control" />
+                    <span class="help-block" *ngIf="f['password'].invalid && f['password'].touched">
+                        Password is required
+                    </span>
+                </div>
+                <div *ngIf="error" class="alert alert-danger mt-3 mb-0">{{error}}</div>
+            </div>
+            <div class="panel-footer">
+                <div class="form-group">
+                    <button [disabled]="loading" class="btn btn-primary">
+                        <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+                        Login
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

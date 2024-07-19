@@ -1,0 +1,195 @@
+<div class="container">
+    <h3>Employee Master</h3>
+    <form [formGroup]="empForm" novalidate (ngSubmit)="onSubmit()">
+        <div class="panel panel-primary">
+            <div class="panel-heading">{{title}}</div>
+            <div class="panel-body">
+                <!-- <input type="hidden" name="_id" id="_id"> -->
+                <!-- Employee Name -->
+                <!--  [ngClass]="{'has-error':empFormControl.empName.errors && 
+                    (empFormControl.empName.touched||empFormControl.empName.dirty)}">-->
+                <div class="col-md-6 form-group">
+                    <label for="empName" class="control-label">Employee Name</label>
+                    <input type="text" class="form-control" id="empName" formControlName="empName" name="empName"
+                        placeholder="Enter Employee Name"
+                        [ngClass]="{ 'is-invalid': submitted && f['empName'].errors }" />
+                    <div *ngIf="submitted && f['empName'].errors">
+                        <div *ngIf="f['empName'].errors['required']">Employee Name is required</div>
+                    </div>
+                </div>
+                <!-- [ngClass]="{'has-error':empFormControl.fatherName.errors && 
+                    (empFormControl.fatherName.touched||empFormControl.fatherName.dirty)}">-->
+                <div class="col-md-6 form-group">
+                    <label for="fatherName" class="control-label">Father Name</label>
+                    <input type="text" class="form-control" id="fatherName" formControlName="fatherName"
+                        name="fatherName" placeholder="Enter Father Name" required="required">
+                    <span class="help-block">
+                    </span>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label for="dob" class="control-label">Date of Birth</label>
+                    <input type="date" class="form-control" name="dob" id="dob" formControlName="dob">
+                </div>
+                <div class="col-md-6 form-group">
+                    <label for="aadhar" class="control-label">Aadhar No.</label>
+                    <input type="text" class="form-control" id="aadhar" formControlName="aadhar" name="aadhar"
+                        placeholder="Enter Aadhar No." required="required">
+                </div>
+                <div class="col-md-6 form-group">
+                    <label for="cAddress" class="control-label">Correspondence Address</label>
+                    <textarea class="form-control" id="cAddress" formControlName="cAddress" name="cAddress"
+                        title="double click here if both address are same" placeholder="Enter Correspondence Address"
+                        required="required" (dblclick)="copyAddress()">
+                        </textarea>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label for="pAddress" class="control-label">Permanent Address</label>
+                    <textarea type="text" class="form-control" id="pAddress" formControlName="pAddress" name="pAddress"
+                        placeholder="Enter Permanent Address" required="required">
+                    </textarea>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label for="category" class="control-label">Category</label>
+                    <select id="category" formControlName="category" name="category" class="form-control">
+                        <option>General</option>
+                        <option>SC</option>
+                        <option>OBC</option>
+                    </select>
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="subCategory" class="control-label">Sub Category</label>
+                    <select id="subCategory" formControlName="subCategory" name="subCategory" class="form-control">
+                        <option>N/A</option>
+                        <option>PWD</option>
+                    </select>
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="gender" class="control-label">Gender</label>
+                    <select id="gender" formControlName="gender" name="gender" class="form-control">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label for="mobile" class="control-label">Mobile</label>
+                    <input type="text" class="form-control" id="mobile" formControlName="mobile" name="mobile"
+                        placeholder="Enter Mobile No." required="required">
+                </div>
+                <div class="col-md-6 form-group">
+                    <label for="phone" class="control-label">Alternate Mobile No.</label>
+                    <input type="text" class="form-control" id="phone" formControlName="phone" name="phone"
+                        placeholder="Enter Alternate Mobile No." required="required">
+                </div>
+                <div class="col-md-6 form-group">
+                    <label for="eMail" class="control-label">EMail</label>
+                    <input type="text" class="form-control" id="eMail" formControlName="eMail" name="eMail"
+                        placeholder="Enter EMail" required="required">
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="doj" class="control-label">Date of Joining</label>
+                    <!-- <input type="text" class="form-control" bsDatepicker [bsConfig]="dojDatePickerConfig" name="doj"
+                        id="doj" formControlName="doj" placement="bottom"> -->
+                    <input type="date" class="form-control" name="doj" id="doj" formControlName="doj">
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="doj" class="control-label">Date of Left/ Retirement</label>
+                    <!-- <input (bsValueChange)="onDateSelected($event)" type="text" class="form-control" bsDatepicker [bsConfig]="dolDatePickerConfig" name="dol"
+                        id="dol" formControlName="dol" placement="bottom"> -->
+                    <input type="date" class="form-control" name="dol" id="dol" formControlName="dol">
+                </div>
+                <div class="col-md-6 form-group">
+                    <label for="category" class="control-label">Belongs to Report Type</label>
+                    <select class="form-control" id="reportType" name="reportType" formControlName="reportType">
+                        <option value="0">Select</option>
+                        <option value="1">GIA 95% Teaching CPF-10% of Basic</option>
+                        <option value="2">GIA 75% Teaching CPF-10% of Basic</option>
+                        <option value="10">GIA 75% Non Teaching CPF-10% of Basic</option>
+                        <option value="3">GIA 95% Teaching EPF-12% of Basic+DA</option>
+                        <option value="4">GIA 95% Non Teaching EPF-12% of Basic+DA</option>
+                        <option value="5">Teaching Staff Regular-Management Account</option>
+                        <option value="6">Innovative Staff</option>
+                        <option value="7">Managment Education Staff</option>
+                        <option value="8">Management Non Teaching Staff</option>
+                        <option value="9">Casual Staff</option>
+                        <option value="11">Teaching Staff Regular-Management Account-3 Teachers</option>
+                    </select>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label for="category" class="control-label">Belongs to Leave Category</label>
+                    <select class="form-control" id="leaveCategory" name="leaveCategory" formControlName="leaveCategory">
+                        <option value="0" select>Select</option>
+                        <option *ngFor="let slc of staffLeaveCategory" value="{{slc.id}}">
+                            {{slc.category}}
+                        </option>
+                    </select>
+                </div>
+            </div>
+            <div class="panel-footer">
+                <div class="form-group">
+                    <!-- <label class="control-label col-sm-2" for="buttons">&nbsp;</label> -->
+                    <button type="submit" class="btn btn-primary col-sm-2" name="submit" id="submit"
+                        value="save">{{button}}</button>
+                    <label class="control-label col-sm-1" for="buttons">&nbsp;</label>
+                    <button type="reset" class="btn btn-danger col-sm-2">Clear</button>
+                    <p>&nbsp;</p>
+                </div>
+            </div>
+        </div>
+    </form>
+    <!-- {{empForm.value|json}} -->
+    <div *ngIf="showLoadingIndicator">
+        <img src="{{loaderURL}}" width="400px">
+    </div>
+</div>
+<div class="container-fluid">
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered display">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Emp. Name</th>
+                    <th>Designation</th>
+                    <th>Joining Date</th>
+                    <th title="Retirement/ Date of Left">Ret./Left Date</th>
+                    <th>D.O.B.</th>
+                    <th>Father Name</th>
+                    <th>Aadhaar No.</th>
+                    <th>Corr. Address</th>
+                    <!-- <th>Perm. Address</th> -->
+                    <th>Category/Sub.</th>
+                    <th>Mobile/Phone</th>
+                    <th>EMail</th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let emp of employee; let i = index">
+                    <td scope="row">{{i+1}}</td>
+                    <td>{{emp.empName}}</td>
+                    <td>{{emp.Basics[0]===undefined?'-':emp.Basics[0].designation}}</td>
+                    <td>{{emp.doj|date:'dd-MM-yyyy'}}</td>
+                    <td>{{emp.dol|date:'dd-MM-yyyy'}}</td>
+                    <td>{{emp.dob|date:'dd-MM-yyyy'}}</td>
+                    <td>{{emp.fatherName}}</td>
+                    <td>{{emp.aadhar}}</td>
+                    <td>{{emp.cAddress}}</td>
+                    <td>{{emp.category}}<br />{{emp.subCategory}}</td>
+                    <td>{{emp.mobile}}<br />{{emp.phone}}</td>
+                    <td>{{emp.eMail}}</td>
+                    <td><a href="javascript:void(0)" (click)="edit(emp)" title="Edit"><span
+                                class="glyphicon glyphicon-edit"></span></a></td>
+                    <td><a href="javascript:void(0)" (click)="delete(emp.id)" title="Delete"><span
+                                class="glyphicon glyphicon-trash"></span></a></td>
+                    <td><a href="javascript:void(0)" (click)="openBasicDialog(emp)" title="Add Basic Pay"><span
+                                class="glyphicon glyphicon-plus"></span></a></td>
+                    <td><a title="Add FDR" href="javascript:void(0)"
+                            routerLink="/create-fd/{{emp.id}}/{{emp.empName}}"><span
+                                class="glyphicon glyphicon-usd"></span></a></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

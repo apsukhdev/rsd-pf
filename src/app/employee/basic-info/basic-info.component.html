@@ -1,0 +1,211 @@
+<div class="container">
+    <div class="col-sm-5">
+        <h3>Salary Information </h3>
+        <form [formGroup]="basicForm" novalidate (ngSubmit)="onSubmit()">
+            <div class="panel panel-primary">
+                <div class="panel-heading">{{title}}</div>
+                <div class="panel-body">
+                    <!-- <input type="hidden" name="_id" id="_id"> -->
+                    <!-- Date of Revised Salary -->
+                    <div class="col-sm-12 form-group">
+                        <label for="dors" class="control-label">Date of Change in Salary</label>
+                        <input type="text" class="form-control" bsDatepicker [bsConfig]="datePickerConfig" name="dors"
+                            id="dors" formControlName="dors" placement="bottom">
+                    </div>
+                    <div class="col-sm-12 form-group">
+                        <label for="designation" class="control-label">Designation</label>
+                        <select class="form-control" id="designation" formControlName="designation" name="designation">
+                            <option value="">Select</option>
+                            <option value="Principal">Principal</option>
+                            <option value="Associate Professor">Associate Professor</option>
+                            <option value="Assistant Professor">Assistant Professor</option>
+                            <option value="Librarian">Librarian</option>
+                            <option value="Superintendent">Superintendent</option>
+                            <option value="Junior Assistant">Junior Assistant</option>
+                            <option value="Clerk">Clerk</option>
+                            <option value="Store Keeper">Store Keeper</option>
+                            <option value="Library Staff">Library Staff</option>
+                            <option value="Lab Staff">Lab Staff</option>
+                            <option value="Supporting Staff">Supporting Staff</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-12 form-group">
+                        <label for="department" class="control-label">Department</label>
+                        <select class="form-control" id="department" formControlName="department" name="department">
+                            <option value="">Select</option>
+                            <option value="Administration">Administration</option>
+                            <option value="Commerce">Commerce</option>
+                            <option value="Education">Education</option>
+                            <option value="Humanities">Humanities</option>
+                            <option value="Science">Science</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Library">Library</option>
+                            <option value="Common">Common</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-12 form-group">
+                        <label for="category" class="control-label">Salary Head</label>
+                        <select class="form-control" id="salaryHead" formControlName="salaryHead" name="salaryHead">
+                            <option value="">Select</option>
+                            <option>Grant in Aid - Teaching Staff 95%</option>
+                            <option>Grant in Aid - Teaching Staff 75%</option>
+                            <option>Grant in Aid - Contractual Teaching Staff</option>
+                            <option>Grant in Aid - Non Teaching Staff 95% </option>
+                            <option>Grant in Aid - Non Teaching Staff 75% </option>
+                            <option>Grant in Aid - Contractual Non Teaching Staff</option>
+                            <option>Management - Teaching Permanent</option>
+                            <option>Management - Education</option>
+                            <option>Adhoc - Teaching Staff - B.Voc.(SD)</option>
+                            <option>Adhoc - Teaching Staff - B.Voc. (MLMDT)</option>
+                            <option>Adhoc - Teaching Staff (Consolidated)</option>
+                            <option>Adhoc - Non Teaching Staff (Consolidated)</option>
+                            <option>Casual - Non Teaching Staff</option>
+                            <option>Daily Wages - Non Teaching Staff</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-12 form-group">
+                        <label for="category" class="control-label">CPF/EPF Category</label>
+                        <select class="form-control" id="ppfType" formControlName="ppfType" name="ppfType">
+                            <option value="">N/A</option>
+                            <option>CPF 10% of BP</option>
+                            <option>EPF 12% of Basic</option>
+                            <option>EPF 12% of Basic+DA-Max-1800</option>
+                            <!-- <option>EPF 12% of Basic+DA-Max-1800-EPS</option> -->
+                        </select>
+                    </div>
+                    <div class="col-sm-12 form-group">
+                        <label for="basicPay" class="control-label">Grade</label>
+                        <input type="text" class="form-control" id="grade" formControlName="grade" name="grade"
+                            placeholder="Enter Grade" required="required">
+                    </div>
+                    <div class="col-sm-12 form-group">
+                        <label for="basicPay" class="control-label">Basic Pay</label>
+                        <input type="text" class="form-control" id="basicPay" formControlName="basicPay" name="basicPay"
+                            placeholder="Enter Basic Pay" required="required">
+                    </div>
+                    <div class="col-sm-12 form-group">
+                        <label for="da" class="control-label">Dearness Allowance in %age of Basic</label>
+                        <input type="text" class="form-control" id="da" formControlName="da" name="da"
+                            placeholder="Enter DA in Percentage, 0 for nil" required="required">
+                    </div>
+                    <div class="col-sm-12 form-group">
+                        <label for="hra" class="control-label">House Rent Allowance in %age of Basic</label>
+                        <input type="text" class="form-control" id="hra" formControlName="hra" name="hra"
+                            placeholder="Enter HRA" required="required">
+                    </div>
+                    <div class="col-sm-12 form-group">
+                        <label for="ma" class="control-label">Medical Allowance</label>
+                        <input type="text" class="form-control" id="ma" formControlName="ma" name="ma"
+                            placeholder="Enter Medical Allowance" required="required">
+                    </div>
+
+                    <div class="col-sm-12 form-group">
+                        <label for="pf" class="control-label">Special Allowance</label>
+                        <input type="text" class="form-control" id="sa" formControlName="sa" name="sa"
+                            placeholder="Enter Special Allowance" required="required">
+                    </div>
+
+
+                    <div class="col-sm-12 form-group">
+                        <label for="pf" class="control-label">CPF in %age</label>
+                        <input type="text" class="form-control" id="cpf" formControlName="cpf" name="cpf"
+                            placeholder="Enter CPF in Percentage" required="required">
+                    </div>
+                    <div class="col-sm-12 form-group">
+                        <label for="pf" class="control-label">EPF in %age</label>
+                        <input type="text" class="form-control" id="epf" formControlName="epf" name="epf"
+                            placeholder="Enter EPF in Percentage" required="required">
+                    </div>
+                    <div class="col-sm-12 form-group">
+                        <label for="pf" class="control-label">TDS</label>
+                        <input type="text" class="form-control" id="tds" formControlName="tds" name="tds"
+                            placeholder="Enter Special Allowance (if any)" required="required">
+                    </div>
+                    <div class="col-sm-12 form-group">
+                        <label for="pf" class="control-label">GSLIS</label>
+                        <input type="text" class="form-control" id="gslis" formControlName="gslis" name="gslis"
+                            placeholder="Enter GSLIS Amount (if any)" required="required">
+                    </div>
+                    <div class="col-sm-12 form-group">
+                        <label for="pf" class="control-label">LIC</label>
+                        <input type="text" class="form-control" id="lic" formControlName="lic" name="lic"
+                            placeholder="Enter LIC Amount (if any)" required="required">
+                    </div>
+
+
+                </div>
+                <div class="panel-footer">
+                    <div class="form-group">
+                        <!-- <label class="control-label col-sm-2" for="buttons">&nbsp;</label> -->
+                        <button type="submit" class="btn btn-primary col-sm-2" name="submit" id="submit"
+                            value="save">{{button}}</button>
+                        <label class="control-label col-sm-1" for="buttons">&nbsp;</label>
+                        <button type="reset" class="btn btn-danger col-sm-2">Clear</button>
+
+                        <p>&nbsp;</p>
+                    </div>
+                </div>
+            </div>
+        </form>
+        <!-- {{basicForm.value|json}} -->
+    </div>
+    <div class="container-fluid">
+        <table class="table table-hover table-bordered display">
+            <thead>
+                <tr>
+                    <th colspan="2">Action</th>
+                    <th>#</th>
+                    <th>DORS</th>
+                    <th>Designation</th>
+                    <th>Department</th>
+                    <th>Salary Head</th>
+                    <th>PPF Type</th>
+                    <th>Grade</th>
+                    <th>Basic</th>
+                    <th>DA</th>
+                    <th>HRA</th>
+                    <th>M.A.</th>
+                    <th>S.A.</th>
+                    <th>CPF</th>
+                    <th>EPF</th>
+                    <th>TDS</th>
+                    <th>GSLIS</th>
+                    <th>LIC</th>
+
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let bas of basic; let i = index">
+                    <!--<td><a (click)="addBasic(emp)" title="Add Basic Pay"><span class="glyphicon glyphicon-plus"></span></a></td>-->
+                    <td><a (click)="edit(bas)" title="Edit"><span class="glyphicon glyphicon-edit"></span></a></td>
+                    <td><a (click)="delete(bas.id)" title="Delete"><span class="glyphicon glyphicon-trash"></span></a>
+                    </td>
+
+                    <!--<td><a href='#'  routerLink='/create-basic/{{emp.id}}' title='Add Basic Pay'><span class='glyphicon glyphicon-plus'></span></a></td>-->
+
+                    <td scope="row">{{i+1}}</td>
+                    <td>{{bas.dors|date:'dd-MM-yyyy'}}</td>
+                    <td>{{bas.designation}}</td>
+                    <td>{{bas.department}}</td>
+                    <td>{{bas.salaryHead}}</td>
+                    <td>{{bas.ppfType}}</td>
+                    <td>{{bas.grade}}</td>
+                    <td>{{bas.basicPay}}</td>
+                    <td>{{bas.da}}</td>
+                    <td>{{bas.hra}}</td>
+                    <td>{{bas.ma}}</td>
+                    <td>{{bas.sa}}</td>
+                    <td>{{bas.cpf}}</td>
+                    <td>{{bas.epf}}</td>
+                    <td>{{bas.tds}}</td>
+                    <td>{{bas.gslis}}</td>
+                    <td>{{bas.lic}}</td>
+
+
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+</div>

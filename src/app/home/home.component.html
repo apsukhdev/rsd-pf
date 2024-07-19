@@ -1,0 +1,16 @@
+﻿
+<div class="container">
+    <div class="panel panel-default">
+        <div class="panel-heading">Home</div>
+        <div class="panel-body">
+            <p>You're logged in with Angular 9 & JWT!!</p>
+            <p>Your role is: <strong>{{user.role}}</strong>.</p>
+            <p>This page can be accessed by <u>all authenticated users</u>.</p>
+            <p class="mb-1">Current user from secure api end point:</p>
+            <div *ngIf="loading" class="spinner-border spinner-border-sm"></div>
+            <ul *ngIf="userFromApi">
+                <li>{{userFromApi.firstName}} {{userFromApi.lastName}}</li>
+            </ul>
+        </div>
+    </div>
+</div>

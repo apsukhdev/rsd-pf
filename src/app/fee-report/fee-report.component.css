@@ -1,0 +1,30 @@
+.pre-scrollable {
+    max-height: 150px;
+    overflow-y: scroll;
+}
+.panel-primary{
+    border-color:rgb(243, 78, 36);
+}
+.panel-heading{
+    background-color: rgb(243, 78, 36);
+    border-color: rgb(243, 78, 36);
+}
+.btn-primary{
+    background-color: transparent;
+    border-color: rgb(243, 78, 36);
+    color:black
+}
+.btn-primary:hover{
+    background-color: rgb(189, 81, 54);
+    border-color: rgb(255, 103, 65);
+    color:white;
+}
+.btn-primary:active{
+    background-color: rgb(189, 81, 54);
+    border-color: rgb(255, 103, 65);
+    color:white;
+}
+span{
+    font-style: italic;
+    font-weight: bold;
+}

@@ -1,0 +1,77 @@
+<div class="container">
+    <style type="text/css" media="print">
+    </style>
+    <form #arrearForm="ngForm" (ngSubmit)="onSubmit(arrearForm)">
+        <div class="panel panel-primary">
+            <div class="panel-heading">Arrear Form</div>
+            <div class="panel-body">
+                <div class="col-md-4 form-group">
+                    <label for="category" class="control-label">Select Report Type</label>
+                    <select class="form-control" id="reportType" name="reportType" [(ngModel)]="reportType"
+                        #reportTypeControl="ngModel"  (change)="getEmployees($event)">
+                        <option value="0">Select</option>
+                        <option value="1">GIA 95% Teaching CPF-10% of Basic</option>
+                        <option value="2">GIA 75% Teaching CPF-10% of Basic</option>
+                        <option value="10">GIA 75% Non Teaching CPF-10% of Basic</option>
+                        <option value="3">GIA 95% Teaching EPF-12% of Basic+DA</option>
+                        <option value="4">GIA 95% Non Teaching EPF-12% of Basic+DA</option>
+                        <option value="5">Teaching Staff Regular-Management Account</option>
+                        <option value="6">Innovative Staff</option>
+                        <option value="7">Managment Education Staff</option>
+                        <option value="8">Management Non Teaching Staff</option>
+                        <option value="9">Casual Staff</option>
+                        <option value="11">Teaching Staff Regular-Management Account-3 Teachers</option>
+                    </select>
+                </div>
+                <div class="col-md-4 form-group">
+                    <label for="employee" class="control-label">Select Employee for Report</label>
+                    <select class="form-control" id="empId" name="empId" [(ngModel)]="empId" #empIdControl="ngModel" (change)="getReport()">
+                        <option value="0">Select</option>
+                        <option *ngFor="let emp of employees" [value]="emp.id">
+                            {{emp.empName}}, {{emp.department}}, {{emp.designation}}
+                        </option>
+                    </select>
+                </div> 
+                <div class="col-md-2 form-group">
+                    <label for="month" class="control-label">Select Month</label>
+                    <input type="text" class="form-control" name="month" id="month"
+                        #monthControl="ngModel" [(ngModel)]="month" bsDatepicker
+                        [bsConfig]="monthPickerConfig"
+                        placement="bottom">
+                </div>
+                <div class="col-md-2 form-group">
+                    <label for="amount" class="control-label">Arrear Amount</label>
+                    <input type="text" class="form-control" name="amount" id="amount"
+                        #amountControl="ngModel" [(ngModel)]="amount">
+                </div>
+            </div>
+            <div class="panel-footer">
+                <div class="form-group col-sm-3">
+                    <button type="submit" class="btn btn-info"> {{button}} </button>
+                </div>
+                <p>&nbsp;</p>
+            </div>
+        </div>
+    </form>
+    <div class="container">
+        <div style="color:red">{{recordFound==0?'No Record Found':''}}</div>
+        <table class="table table-hover display" *ngIf="isGenerated">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>&nbsp;</th>
+                    <th>&nbsp;</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let arrear of arrears">
+                    <td>{{arrear.month|date:'MMM-yyyy'}}</td>
+                    <td>{{arrear.amount}}</td>
+                    <td><a href="javascript:void(0)" (click)="edit(arrear)"><span class="glyphicon glyphicon-edit"></span></a></td>
+                    <td><a href="javascript:void(0)" (click)="delete(arrear.id)"><span class="glyphicon glyphicon-trash"></span></a></td>
+                </tr>
+            </tbody>
+           
+          </table>  
+    </div>

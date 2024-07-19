@@ -1,0 +1,75 @@
+<div class="container">
+    <style type="text/css" media="print">
+    </style>
+    <form #leaveForm="ngForm" (ngSubmit)="onSubmit(leaveForm)">
+        <div class="panel panel-primary">
+            <div class="panel-heading">Leave Form</div>
+            <div class="panel-body">
+                <div class="col-md-4 form-group">
+                    <label for="leaveType" class="control-label">Select Employee Type</label>
+                    <select class="form-control" id="employeeType" name="employeeType" [(ngModel)]="employeeType"
+                         (change)="getEmployees($event)">
+                        <option value="-1" select>Select</option>
+                        <option *ngFor="let sc of staffCategory" value="{{sc.id}}">
+                            {{sc.category}}
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-4 form-group">
+                    <label for="startDate" class="control-label">Select Leave Duration Start Date</label>
+                    <input type="date" (change)="setEndDate()" class="form-control" name="startDate"  [(ngModel)]="startDate">
+                </div>
+                <div class="col-md-4 form-group">
+                    <label for="endDate" class="control-label">Select Leave Duration End Date</label>
+                    <input type="date" class="form-control" name="endDate" id="endDate" [(ngModel)]="endDate">
+                </div>
+                <p>&nbsp;</p>
+                <div class="col-md-12 form-group" *ngIf="isGenerated">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>Designation</th>
+                                    <th>DOJ</th>
+                                    <th>Gender</th>
+                                    <th>Casual</th>
+                                    <th>Medical</th>
+                                    <th>Earned/Privileged</th>
+                                    <th>Remarks</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let emp of employees;let i=index">
+                                    <td scope="row">{{i+1}}</td>
+                                    <td>{{emp.empName}}</td>
+                                    <td>{{emp.designation}}</td>
+                                    <td>{{emp.doj|date:'dd-MMM-yyyy'}}</td>
+                                    <td>{{emp.gender}}</td>
+                                    <td><input type="text" class="form-control" style="width:65px;text-align: right;"
+                                            value="{{emp.casual}}" (blur)="onBlurCasual($event,i)"/></td>
+                                    <td><input type="text" class="form-control" style="width:65px;text-align: right;"
+                                            value="{{emp.medical}}"  (blur)="onBlurMedical($event,i)"/></td>
+                                    <td><input type="text" class="form-control" style="width:65px;text-align: right;"
+                                            value="{{emp.earned}}"  (blur)="onBlurEarned($event,i)"/></td>
+                                    <td><input type="text" class="form-control" style="width:185px;text-align: right;"
+                                            value=""  (blur)="onBlurRemarks($event,i)"/></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-footer">
+                <div class="form-group col-sm-3">
+                    <button type="submit" class="btn btn-info"> Save </button>
+                </div>
+                <p>&nbsp;</p>
+            </div>
+        </div>
+
+    </form>
+    {{leaveForm.value|json}}

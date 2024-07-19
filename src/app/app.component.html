@@ -1,0 +1,85 @@
+<!--
+
+<nav class="navbar navbar-dark bg-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#"><img src="../assets/images/favicon.ico"></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#collapsibleNavbar">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="collapsibleNavbar">
+      <ul class="navbar-nav">
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"  *ngIf="isSalary">Provident Fund</a>
+          <ul class="dropdown-menu">
+            <li><a routerLink="/create-employee" href="#">Employee Master</a></li>
+            <li><a routerLink="/create-ppf" href="#">Generate PPF</a></li> 
+            <li><a routerLink="/create-fd" href="#">FDR</a></li> 
+            <li><a routerLink="/create-interest" href="#">Interest</a></li> 
+            <li><a routerLink="/create-arrear" href="#">Arrear</a></li> 
+            <li><a routerLink="/monthly-report" href="#">Monthly Report</a></li> 
+            <li><a routerLink="/annual-report" href="#">Annual Report</a></li>
+          </ul>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/fee-report" href="#" *ngIf="isSalary || isAdmin">Fee Report</a>
+        </li> 
+       
+      </ul>
+    <ul class="nav navbar-nav navbar-right">
+      <li class="nav-item">
+        <a href="http://192.168.1.116/rsdo/" target="_blank">Old Software</a>
+      </li> 
+      <li><a href="#" (click)="logout()"><span class="glyphicon glyphicon-log-out"></span> Log out</a></li>
+    </ul>
+    </div>
+  </div>
+</nav>
+<router-outlet></router-outlet>
+-->
+<nav class="navbar navbar-inverse" *ngIf="user">
+  <div class="container-fluid">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#myNavbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="#"><b>RSDC</b></a>
+    </div>
+    <div class="collapse navbar-collapse" id="myNavbar">
+      <ul class="nav navbar-nav">
+        <li class="dropdown" *ngIf="isSalary || isAdmin">
+          <a class="dropdown-toggle" data-toggle="dropdown" href="#">Provident Fund
+            <span class="caret"></span></a>
+          <ul class="dropdown-menu">
+            <li><a routerLink="/create-employee" href="#">Employee Master</a></li>
+            <li><a routerLink="/create-ppf" href="#">Generate PPF</a></li>
+            <li><a routerLink="/create-fd" href="#">FDR</a></li>
+            <li><a routerLink="/create-interest" href="#">Interest</a></li>
+            <li><a routerLink="/create-arrear" href="#">Arrear</a></li>
+            <li><a routerLink="/monthly-report" href="#">Monthly Report</a></li>
+            <li><a routerLink="/annual-report" href="#">Annual Report</a></li>
+          </ul>
+        </li>
+       
+          <li class="dropdown" *ngIf="isSalary || isAdmin">
+            <a class="dropdown-toggle" data-toggle="dropdown" href="#">Leave
+              <span class="caret"></span></a>
+            <ul class="dropdown-menu">
+              <li><a routerLink="/leave-master" href="#">Leave Master</a></li>
+              <li><a routerLink="/grant-leave" href="#">Grant Leave</a></li>
+            </ul>
+          </li>
+ 
+        <li><a routerLink="/fee-report" href="#" *ngIf="isSalary || isAdmin">Fee Report</a></li>
+       
+        <li><a href="http://192.168.1.116/rsdo/" target="_blank">Old Software</a></li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li><a href="#" (click)="logout()"><span class="glyphicon glyphicon-log-out"></span> Log out</a></li>
+      </ul>
+
+    </div>
+  </div>
+</nav>
+<router-outlet></router-outlet>
