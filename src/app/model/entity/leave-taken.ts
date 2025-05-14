@@ -7,5 +7,6 @@ export interface LeaveTaken
     startDate:Date;
     endDate:Date;
     applicationDate:Date;
+    attachment:string;
     remarks:string;
 }

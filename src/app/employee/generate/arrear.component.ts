@@ -11,6 +11,7 @@ import { environment } from 'src/environments/environment';
 import { ArrearService } from '../arrear.service';
 import Swal from 'sweetalert2';
 import { Interest } from 'src/app/model/entity/interest';
+import { StaffCategoryService } from 'src/app/shared/staff-category.service';
 @Component({
   selector: 'app-arrear',
   templateUrl: './arrear.component.html',
@@ -31,7 +32,8 @@ export class ArrearComponent implements OnInit {
   button:string='';
   recordFound:number=-1;
   monthPickerConfig?: Partial<BsDatepickerConfig>;
-  constructor(private employeeService: EmployeeService, private reportService: ReportService, private arrearService: ArrearService, private _router: Router) {
+  staffCategories: { value: number, label: string }[] = [];
+  constructor(private employeeService: EmployeeService, private reportService: ReportService, private arrearService: ArrearService, private _router: Router,private staffCategoryService:StaffCategoryService) {
     var dt = new Date();
     this.monthPickerConfig={
       containerClass: 'theme-dark-blue',
@@ -44,6 +46,9 @@ export class ArrearComponent implements OnInit {
     this.id=0;
   }
   ngOnInit(): void {
+    this.staffCategoryService.getStaffCategories().subscribe(categories => {
+      this.staffCategories = categories;
+    })
    // this.isGenerated = false;
     /*this.employeeService.getEmployeeList().subscribe((res) => {
       this.employees = res;

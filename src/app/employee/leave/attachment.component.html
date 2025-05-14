@@ -1,43 +1,53 @@
 <div class="container">
+  <div class="row">
+    <div class="col-sm-5">
     <div class="panel panel-danger">
-      <div class="panel-heading">Advertisement
-        <a href="#" routerLink="/admin" class="btn btn-warning" style="float:right">
+      <div class="panel-heading">
+        <a href="#" routerLink="/grant-leave" class="btn btn-warning" style="float:left">
           <span class="glyphicon glyphicon-arrow-left"></span>
         </a>
-        <p></p>
+        <p style="font-weight: 300;padding-top:10px;"> {{selectedName}}</p>
       </div>
       <div class="panel-body">
         <form [formGroup]="fileUploadForm" (ngSubmit)="onFormSubmit()">
           <div class="row">
             <div class="col-sm-12">
-              <h4>Select Picture File</h4>
+              <h4>Select Picture/PDF File</h4>
               <h5 class="head-title margin-top-8">
-                <span>Select Image File [Max:1000KB]</span>
+                <span>Image/PDF File [Max:1000KB]</span>
               </h5>
-              <div class="col-sm-6">
+              </div>
+              </div>
+              <div class="row">
+              <div class="col-sm-12">
                 <div class="custom-file">
                   <input type="file" class="form-control" id="uploadedImage" name="uploadedImage"
                     (change)="onFileSelect($event)" #UploadFileInput accept="image/jpeg">
                 </div>
               </div>
-              <div class="col-sm-6">
+              </div>
+              <p>&nbsp;</p>
+              <div class="row">
+              <div class="col-sm-12 form-group">
                 <button class="btn btn-primary" type="submit">Upload and Send</button>
               </div>
             </div>
-          </div>
+          
           <div class="row">
-            <div class="col-sm-6">
+            <div class="col-sm-12">
               <p *ngIf="fileUploadedMessage">File sent with {{fileUploadedMessage}}</p>
             </div>
           </div>
           <div class="row">
-            <div class="col-sm-6">
+            <div class="col-sm-12">
               <div *ngIf="isLoader">
-                <img src="/assets/loader1.gif" alt="Loading..." width="350px"/>
+                <img src="{{loaderURL}}" alt="Loading..." width="350px"/>
               </div>
             </div>
           </div>
         </form>
       </div>
     </div>
+  </div>
+</div>
 </div>

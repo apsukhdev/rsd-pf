@@ -18,7 +18,7 @@ export class EmployeeService {
       return this.http.post(this.baseURL+'/employee',employee).pipe(catchError(this.handleError));
     }
     getEmployeeList():Observable<any>{
-      return this.http.get(this.baseURL+'/employee').pipe(retry(2),catchError(this.handleError));
+      return this.http.get<any>(this.baseURL+'/employee').pipe(retry(2),catchError(this.handleError));
     }
     getEmpployee(_id:string){
       return this.http.get<Employee>(this.baseURL+`/employee/${_id}`).pipe(catchError(this.handleError));

@@ -4,12 +4,13 @@
 
 export const environment = {
   production: false,
-   // baseUrl:'http://192.168.1.116:4000/api/employees',
-   apiUrl:'http://localhost:4000/api/rsd',
-   baseUrl:'http://localhost:4000/api/rsd',
-  baseFeeUrl:'http://localhost:4000/api/rsd',
-  loaderUrl:'/assets/images/loader1.gif',
-  picURL:'./assets/images/members'
+  // baseUrl:'http://192.168.1.116:4000/api/employees',
+  apiUrl: 'http://localhost:4000/api/rsd',
+  baseUrl: 'http://localhost:4000/api/rsd',
+  baseFeeUrl: 'http://localhost:4000/api/rsd',
+  loaderUrl: '/assets/images/loader1.gif',
+  picURL: './assets/images/members',
+  jsonUrl: '../assets/data/staff-categories.json',
 };
 
 /*

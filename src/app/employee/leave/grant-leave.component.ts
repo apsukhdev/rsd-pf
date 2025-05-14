@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { NgForm,FormBuilder} from '@angular/forms';
 import { LeaveService } from './leave.service';
 import { EmployeeService } from '../employee.service';
@@ -6,21 +6,28 @@ import { Employee } from 'src/app/model/entity/employee';
 import { LeaveTaken } from 'src/app/model/entity/leave-taken';
 import { DatePipe } from '@angular/common';
 import Swal from 'sweetalert2';
+import { AttachmentComponent } from './attachment.component';
+import { MatDialog } from '@angular/material/dialog';
 @Component({
   selector: 'app-grant-leave',
   templateUrl: './grant-leave.component.html',
   styleUrls: ['./grant-leave.component.css']
 })
 export class GrantLeaveComponent implements OnInit {
-  leaveCategory: number = 0;
+  @ViewChild('dialogRef')
+
+    dialogRef!: TemplateRef<any>;
+  leaveCategory: number = -1;
   leaveCategories: any;
   employees: any;
   employeeLeavesAllocated: any;
   employeeLeavesTaken: any;
   employeeLeavesRemaining: any;
-  empId: number = 0;
-  leaveType: number = 0;
-  leaveCount: number = 0;
+  selectedEmployeeName:string='';
+  selectedImageFileName:string='';
+  empId: number = -1;
+  leaveType: number = -1;
+  leaveCount: number =1;
   startDate: Date = new Date();
   endDate: Date = new Date();
   start: any;
@@ -34,7 +41,7 @@ export class GrantLeaveComponent implements OnInit {
   // fileUploadForm = this.formBuilder.group({
   //   uploadedImage: [''],
   // })
-  constructor(private employeeService: EmployeeService, private leaveService: LeaveService,private formBuilder: FormBuilder) {
+  constructor(private employeeService: EmployeeService, private leaveService: LeaveService,private formBuilder: FormBuilder, public dialog: MatDialog) {
   }
 
   ngOnInit(): void {
@@ -48,7 +55,12 @@ export class GrantLeaveComponent implements OnInit {
   }
   refreshList(){
     this.getEmployeeLeaves('');
-  }
+   // this.empId = -1;
+    this.leaveType = -1;
+    this.leaveCount =1;
+    this.selectedImageFileName='';
+    this.remarks='';
+   }
   getEmployees(e: any): void {
     this.isGenerated = false;
     this.leaveService.getLeaveCategoryStaffList(this.leaveCategory).subscribe((res) => {
@@ -57,6 +69,13 @@ export class GrantLeaveComponent implements OnInit {
   }
   getEmployeeLeaves(e: any): void {
     this.isGenerated = false;
+   // console.log(e);
+    const selectElement = e.target as HTMLSelectElement;
+    var selectedText="";
+    if(selectElement!=undefined)
+      selectedText = selectElement.options[selectElement.selectedIndex].text.substring(2);
+    //console.log('Selected Employee:', selectedText);
+    this.selectedEmployeeName=selectedText;
     this.leaveService.getEmployeeLeavesAllocated(this.empId).subscribe((res) => {
       this.employeeLeavesAllocated = res;
       this.employeeLeavesRemaining = res;
@@ -68,7 +87,18 @@ export class GrantLeaveComponent implements OnInit {
     });
   }
   onSubmit(form: any): void {
-    this.leaveService.postEmployeeLeave(form.value).subscribe((res) => {
+    if (this.empId === -1 ) {
+      form.controls['empId'].setErrors({ 'required': true });
+     
+      return;
+    }
+    if (this.leaveType === -1) {
+      form.controls['leaveType'].setErrors({ 'required': true });
+      return;
+    }
+    const formValues={...form.value,attachment:this.selectedImageFileName}
+    this.leaveService.postEmployeeLeave(formValues).subscribe((res) => {
+      console.log(res)
      if(res!=undefined)
       {
         Swal.fire({
@@ -86,7 +116,7 @@ export class GrantLeaveComponent implements OnInit {
 
 
   resetForm(){
-    
+   
   }
   calculateLeave() {
     console.log(this.employeeLeavesTaken)
@@ -114,5 +144,46 @@ export class GrantLeaveComponent implements OnInit {
     this.startDate = this.start;
     this.endDate = this.end;
     this.applicationDate = this.end;
+  }
+  openAttachmentDialog() {
+    //console.log(this.empId);
+    if(this.empId===-1)
+    {
+      alert("Please select employee name");
+    }
+    if(this.empId!=-1){
+
+    const myBasicDialog = this.dialog.open(AttachmentComponent, {
+     data: {empId:this.empId,empName:this.selectedEmployeeName},
+      height: '100%',
+      width: '40%',
+      autoFocus: false,
+      // disableClose: true
+      panelClass: ['w-11/12', 'md:w-7/12', 'xl:w-5/12', '2xl:w-3/12'],
+      position: {
+        top: '50vh',
+        right: '.2vw'
+      },
+
+
+    });
+    //console.log(myCompDialog);
+    myBasicDialog.afterClosed().subscribe((res) => {
+      if (res && res.data) {
+        console.log('Dialog closed with data:', res.data);
+      
+         this.empId = res.data.empId;
+         this.selectedEmployeeName = res.data.empName;
+        this.fileUploadedMessage = res.data.uploadStatus;
+        this.selectedImageFileName=res.data.uploadedFileName;
+      } 
+    });
+    myBasicDialog.afterOpened().subscribe((res) => {
+      // Data back from dialog
+      //console.log('after opened res : ',{ res });
+      scroll: top;
+
+    });
+  }
   }
 }

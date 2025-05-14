@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit , Optional,Inject} from '@angular/core';
 import { ViewChild, ElementRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FormGroup, FormBuilder} from '@angular/forms';
@@ -6,6 +6,7 @@ import { HttpClient } from '@angular/common/http';
 //import { MemberService } from '../_services/member.service';
 import { environment } from 'src/environments/environment';
 import {  FormControl } from '@angular/forms';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 
 
 @Component({
@@ -20,19 +21,23 @@ export class AttachmentComponent implements OnInit {
   fileInputLabel?: string;
   fileUploadedMessage: string = '';
   selectedId: number = -1;
-  
+  selectedName:string='Name';
   advertisement: any;
   picURL = environment.picURL;
   fileUploadForm: FormGroup;
   isLoader: boolean = false;
+  readonly loaderURL=environment.loaderUrl;
   readonly baseURL = environment.baseUrl;
   //readonly advertiseImagePath=environment.advertiseImagePath;
   constructor(
     private route: ActivatedRoute,
     private http: HttpClient,
     private formBuilder: FormBuilder,
-    //private advertiseService: Advertise
-  ) {
+    public dialog: MatDialog,
+    public dialogRef: MatDialogRef<AttachmentComponent>,
+    @Optional() @Inject(MAT_DIALOG_DATA) public dialogData: any
+    )
+  {
     this.fileUploadForm = this.formBuilder.group({
       uploadedImage: [''],
       id: ['']
@@ -40,8 +45,10 @@ export class AttachmentComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    //this.selectedId = this.route.snapshot.params['id'];
-    this.refreshList();
+   
+    this.selectedId=this.dialogData['empId'];
+    this.selectedName=this.dialogData['empName'];
+    //console.log(this.selectedId,' : ',this.selectedName)
   }
 
   refreshList() {
@@ -64,7 +71,7 @@ export class AttachmentComponent implements OnInit {
       return;
     }
     this.isLoader=true;
-    this.selectedId = 1;
+    //this.selectedId = 1;
     const formData = new FormData();
     if (this.fileUploadForm.controls['uploadedImage'].value) {
       this.fileName = this.fileUploadForm.controls['uploadedImage'].value.name;
@@ -79,8 +86,11 @@ export class AttachmentComponent implements OnInit {
           this.fileInputLabel = undefined;
           this.fileUploadedMessage = response.status;
           this.refreshList();
-         // this.sendMail();
+        
           this.gotoTop();
+          this.isLoader=false;
+         // console.log('file uploaded : ',response);
+          this.closeDialog();
         }
       }
     }, error => {
@@ -89,14 +99,22 @@ export class AttachmentComponent implements OnInit {
       this.isLoader=false;
     });
   }
-
-
-
   gotoTop() {
     window.scroll({
       top: 80,
       left: 0,
       behavior: 'smooth'
     });
+  }
+  closeDialog() { //not working
+     this.dialogRef.close({
+      event: 'close',
+      data: { 
+        empId: this.selectedId, 
+        empName: this.selectedName, 
+        uploadedFileName: this.fileName,
+        uploadStatus: this.fileUploadedMessage 
+      }
+    }); 
   }
 }

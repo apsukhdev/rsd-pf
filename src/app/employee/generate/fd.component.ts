@@ -6,6 +6,7 @@ import { FD } from '../../model/entity/fd';
 import { NgForm } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from 'src/environments/environment';
+import { StaffCategoryService } from 'src/app/shared/staff-category.service';
 //import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 @Component({
   selector: 'app-fd',
@@ -39,9 +40,9 @@ export class FdComponent implements OnInit {
   actualInterestEarned: number = 0;
   remarks:string='';
   status: String = '';
-
+  staffCategories: { value: number, label: string }[] = [];
   datePickerConfig?: Partial<BsDatepickerConfig>;
-  constructor(private fdService: FdService, private route: ActivatedRoute) {
+  constructor(private fdService: FdService, private route: ActivatedRoute,private staffCategoryService:StaffCategoryService) {
     this.title = "Create FDR for ..";
     this.button = "Save";
     var dt = new Date();
@@ -73,6 +74,9 @@ export class FdComponent implements OnInit {
     //this.id=this.selectedId;
     console.log('empId', this.empId);
     this.button = "Save";
+    this.staffCategoryService.getStaffCategories().subscribe(categories => {
+      this.staffCategories = categories;
+    })
     this.refreshList();
   }
   refreshList() {

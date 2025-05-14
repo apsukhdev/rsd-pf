@@ -18,6 +18,9 @@ import { AuthGuard } from './_helpers';
 import { Role } from './_models';
 import { LeaveMasterComponent } from './employee/leave/leave-master.component';
 import { GrantLeaveComponent } from './employee/leave/grant-leave.component';
+import { AttachmentComponent } from './employee/leave/attachment.component';
+import { SummaryAdjustmentComponent } from './summary/adjustment/summary-adjustment.component';
+import { GetSummaryComponent } from './summary/get-summary/get-summary.component';
 
 
 const routes: Routes = [
@@ -30,7 +33,7 @@ const routes: Routes = [
     path: 'admin',
     component: AdminComponent,
     canActivate: [AuthGuard],
-    data: { roles: [Role.Admin] }
+    data: { roles: [Role.Fee, Role.Admin] }
   },
   {
     path: 'login',
@@ -78,7 +81,7 @@ const routes: Routes = [
   },
   {
     path: 'fee-report', component: FeeReportComponent,
-    canActivate: [AuthGuard], data: { roles: [Role.Salary, Role.Admin] }
+    canActivate: [AuthGuard], data: { roles: [Role.Fee, Role.Admin] }
   },
   {
     path: 'leave-master', component: LeaveMasterComponent,
@@ -88,7 +91,19 @@ const routes: Routes = [
     path: 'grant-leave', component: GrantLeaveComponent,
     canActivate: [AuthGuard], data: { roles: [Role.Salary, Role.Admin] }
   },
- 
+  {
+    path: 'attachment/:empId/:empName', component: AttachmentComponent,
+    canActivate: [AuthGuard], data: { roles: [Role.Salary, Role.Admin] }
+  },
+  // summary adjustment
+  {
+    path: 'summary/adjustment', component: SummaryAdjustmentComponent,
+    canActivate: [AuthGuard], data: { roles: [Role.Fee, Role.Admin] }
+  },
+  {
+    path: 'summary/get-summary', component: GetSummaryComponent,
+   canActivate: [AuthGuard], data: { roles: [Role.Fee, Role.Admin] }
+  },
   { path: '**', redirectTo: '' }
   /*{path: '', redirectTo: '', pathMatch: 'full' },
   {path: '**', redirectTo: '', pathMatch: 'full' }//Page not found*/

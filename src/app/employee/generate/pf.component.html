@@ -7,26 +7,17 @@
                 <div class="col-md-4 form-group">
                     <label for="month" class="control-label">Select Month and Year</label>
                     <input type="text" class="form-control" name="pfMonth" id="pfMonth" #pfMonthControl="ngModel"
-                        [(ngModel)]="pfMonth" bsDatepicker
-                        [bsConfig]="monthPickerConfig"
-                        placement="bottom">
+                        [(ngModel)]="pfMonth" bsDatepicker [bsConfig]="monthPickerConfig" placement="bottom">
                 </div>
                 <div class="col-md-4 form-group">
                     <label for="category" class="control-label">Select Report Type</label>
                     <select class="form-control" id="reportType" name="reportType" [(ngModel)]="reportType"
-                        #reportTypeControl="ngModel"  onchange="clear()">
+                        #reportTypeControl="ngModel" onchange="clear()">
                         <option value="0">Select</option>
-                        <option value="1">1. GIA 95% Teaching CPF-10% of Basic</option>
-                        <option value="2">2. GIA 75% Teaching CPF-10% of Basic</option>
-                        <option value="10">3. GIA 75% Non Teaching CPF-10% of Basic</option>
-                        <option value="3">4. GIA 95% Teaching EPF-12% of Basic</option>
-                        <option value="4">5. GIA 95% Non Teaching EPF-12% of Basic</option>
-                        <option value="5">6. Teaching Staff Regular-Management Account</option>
-                        <option value="6">7. Innovative Staff</option>
-                        <option value="7">8. Managment Education Staff</option>
-                        <option value="8">9. Management Non Teaching Staff</option>
-                        <option value="9">10. Casual Staff</option>
-                        <option value="11">11. Teaching Staff Regular-Management Account-3 Teachers</option>
+                        <option *ngFor="let category of staffCategories;let i = index" [value]="category.value">
+                            {{i+1}}. {{ category.label }}
+                        </option>
+
                     </select>
                 </div>
                 <div class="col-md-4 form-group">
@@ -35,64 +26,64 @@
                 </div>
             </div>
         </div>
-        <div *ngIf="showLoadingIndicator"> 
+        <div *ngIf="showLoadingIndicator">
             <img src="{{loaderURL}}" width="400px">
-          </div> 
-         <div style="color:red">{{recordFound==0?'No Record Found':''}}</div>
-         
-    <div *ngIf=isGenerated >
-        <div class="panel panel-primary">
-            <div class="panel-heading"><b>PF Generated for : {{pfMonth|date: 'MMMM yyyy'}}</b></div>
-            <div class="panel-body">
-                <div class="col-md-12 form-group">
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Name</th>
-                                <th>Designation</th>
-                                <th>Basic Pay</th>
-                                <th>DA</th>
-                                <th>Gross</th>
-                                <th>Employee Share</th>
-                                <th>Employer Share</th>
-                                <th>Total PF</th>
-                                <th>FPS</th>
-                                <th>Remarks</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let p of basic;let i=index">
-                                <td scope="row">{{i+1}}</td>
-                                <td>{{p.empName}}</td>
-                                <td>{{p.designation}}</td>
-                                <td><input type="text" class="form-control" style="width:85px;text-align: right;"
-                                        value="{{p.basicPay}}" (blur)="onBlur($event,i)"/></td>
-                                <td>{{p.totalDA}}</td>
-                                <td>{{p.gross}}</td>
-                                <td>{{p.share1}}</td>
-                                <td>{{p.share2}}</td>
-                                <td>{{p.share1+p.share2}}</td>
-                                <td>{{p.eps}}</td>
-                                <td></td>
-                            </tr>
-                        </tbody>
-                    </table>
+        </div>
+        <div style="color:red">{{recordFound==0?'No Record Found':''}}</div>
+
+        <div *ngIf=isGenerated>
+            <div class="panel panel-primary">
+                <div class="panel-heading"><b>PF Generated for : {{pfMonth|date: 'MMMM yyyy'}}</b></div>
+                <div class="panel-body">
+                    <div class="col-md-12 form-group">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>Designation</th>
+                                    <th>Basic Pay</th>
+                                    <th>DA</th>
+                                    <th>Gross</th>
+                                    <th>Employee Share</th>
+                                    <th>Employer Share</th>
+                                    <th>Total PF</th>
+                                    <th>FPS</th>
+                                    <th>Remarks</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let p of basic;let i=index">
+                                    <td scope="row">{{i+1}}</td>
+                                    <td>{{p.empName}}</td>
+                                    <td>{{p.designation}}</td>
+                                    <td><input type="text" class="form-control" style="width:85px;text-align: right;"
+                                            value="{{p.basicPay}}" (blur)="onBlur($event,i)" /></td>
+                                    <td>{{p.totalDA}}</td>
+                                    <td>{{p.gross}}</td>
+                                    <td>{{p.share1}}</td>
+                                    <td>{{p.share2}}</td>
+                                    <td>{{p.share1+p.share2}}</td>
+                                    <td>{{p.eps}}</td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-            </div>
-            <div class="panel-footer">
-                <div class="form-group">
-                    <!-- <label class="control-label col-sm-2" for="buttons">&nbsp;</label> -->
-                    <button type="button" (click)="savePFForm()" class="btn btn-primary col-sm-2" name="save" id="save"
-                        value="save">{{button}}</button>
-                    <label class="control-label col-sm-1" for="buttons">&nbsp;</label>
-                    <button type="button" (click)="reset()" class="btn btn-danger col-sm-2">Clear</button>
-                    <p>&nbsp;</p>
+                <div class="panel-footer">
+                    <div class="form-group">
+                        <!-- <label class="control-label col-sm-2" for="buttons">&nbsp;</label> -->
+                        <button type="button" (click)="savePFForm()" class="btn btn-primary col-sm-2" name="save"
+                            id="save" value="save">{{button}}</button>
+                        <label class="control-label col-sm-1" for="buttons">&nbsp;</label>
+                        <button type="button" (click)="reset()" class="btn btn-danger col-sm-2">Clear</button>
+                        <p>&nbsp;</p>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-     </form>
-     <!-- {{pfForm.value|json}} -->
+    </form>
+    <!-- {{pfForm.value|json}} -->
 </div>

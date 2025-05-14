@@ -101,22 +101,15 @@
                     <label for="category" class="control-label">Belongs to Report Type</label>
                     <select class="form-control" id="reportType" name="reportType" formControlName="reportType">
                         <option value="0">Select</option>
-                        <option value="1">GIA 95% Teaching CPF-10% of Basic</option>
-                        <option value="2">GIA 75% Teaching CPF-10% of Basic</option>
-                        <option value="10">GIA 75% Non Teaching CPF-10% of Basic</option>
-                        <option value="3">GIA 95% Teaching EPF-12% of Basic+DA</option>
-                        <option value="4">GIA 95% Non Teaching EPF-12% of Basic+DA</option>
-                        <option value="5">Teaching Staff Regular-Management Account</option>
-                        <option value="6">Innovative Staff</option>
-                        <option value="7">Managment Education Staff</option>
-                        <option value="8">Management Non Teaching Staff</option>
-                        <option value="9">Casual Staff</option>
-                        <option value="11">Teaching Staff Regular-Management Account-3 Teachers</option>
+                        <option *ngFor="let category of staffCategories;let i = index" [value]="category.value">
+                            {{i+1}}. {{ category.label }}
+                        </option>
                     </select>
                 </div>
                 <div class="col-md-6 form-group">
                     <label for="category" class="control-label">Belongs to Leave Category</label>
-                    <select class="form-control" id="leaveCategory" name="leaveCategory" formControlName="leaveCategory">
+                    <select class="form-control" id="leaveCategory" name="leaveCategory"
+                        formControlName="leaveCategory">
                         <option value="0" select>Select</option>
                         <option *ngFor="let slc of staffLeaveCategory" value="{{slc.id}}">
                             {{slc.category}}
@@ -146,6 +139,7 @@
         <table class="table table-hover table-bordered display">
             <thead>
                 <tr>
+                    <th colspan="4">Action</th>
                     <th>#</th>
                     <th>Emp. Name</th>
                     <th>Designation</th>
@@ -159,14 +153,20 @@
                     <th>Category/Sub.</th>
                     <th>Mobile/Phone</th>
                     <th>EMail</th>
-                    <th></th>
-                    <th></th>
-                    <th></th>
-                    <th></th>
+                    
                 </tr>
             </thead>
             <tbody>
                 <tr *ngFor="let emp of employee; let i = index">
+                    <td><a href="javascript:void(0)" (click)="edit(emp)" title="Edit"><span
+                                class="glyphicon glyphicon-edit"></span></a></td>
+                    <td><a href="javascript:void(0)" (click)="delete(emp.id)" title="Delete"><span
+                                class="glyphicon glyphicon-trash"></span></a></td>
+                    <td><a href="javascript:void(0)" (click)="openBasicDialog(emp)" title="Add Basic Pay"><span
+                                class="glyphicon glyphicon-plus"></span></a></td>
+                    <td><a title="Add FDR" href="javascript:void(0)"
+                            routerLink="/create-fd/{{emp.id}}/{{emp.empName}}"><span
+                                class="glyphicon glyphicon-usd"></span></a></td>
                     <td scope="row">{{i+1}}</td>
                     <td>{{emp.empName}}</td>
                     <td>{{emp.Basics[0]===undefined?'-':emp.Basics[0].designation}}</td>
@@ -179,15 +179,7 @@
                     <td>{{emp.category}}<br />{{emp.subCategory}}</td>
                     <td>{{emp.mobile}}<br />{{emp.phone}}</td>
                     <td>{{emp.eMail}}</td>
-                    <td><a href="javascript:void(0)" (click)="edit(emp)" title="Edit"><span
-                                class="glyphicon glyphicon-edit"></span></a></td>
-                    <td><a href="javascript:void(0)" (click)="delete(emp.id)" title="Delete"><span
-                                class="glyphicon glyphicon-trash"></span></a></td>
-                    <td><a href="javascript:void(0)" (click)="openBasicDialog(emp)" title="Add Basic Pay"><span
-                                class="glyphicon glyphicon-plus"></span></a></td>
-                    <td><a title="Add FDR" href="javascript:void(0)"
-                            routerLink="/create-fd/{{emp.id}}/{{emp.empName}}"><span
-                                class="glyphicon glyphicon-usd"></span></a></td>
+
                 </tr>
             </tbody>
         </table>

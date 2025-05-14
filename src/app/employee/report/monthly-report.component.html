@@ -18,20 +18,9 @@
                     <select class="form-control" id="reportType" name="reportType" [(ngModel)]="reportType"
                         #reportTypeControl="ngModel" onchange="clear()">
                         <option value="0">Select</option>
-                        <option value="1">1. GIA 95% Teaching CPF-10% of Basic</option>
-                        <option value="2">2. GIA 75% Teaching CPF-10% of Basic</option>
-                        <option value="10">3. GIA 75% Non Teaching CPF-10% of Basic</option>
-                        <option value="3">4. GIA 95% Teaching EPF-12% of Basic</option>
-                        <option value="4">5. GIA 95% Non Teaching EPF-12% of Basic</option>
-                        <option value="5">6. Teaching Staff Regular-Management Account</option>
-                        <option value="6">7. Innovative Staff</option>
-                        <option value="7">8. Managment Education Staff</option>
-                        <option value="8">9. Management Non Teaching Staff</option>
-                        <option value="9">10. Casual Staff</option>
-                        <option value="11">11. Teaching Staff Regular-Management Account-3 Teachers</option>
-
-
-
+                        <option *ngFor="let category of staffCategories;let i = index" [value]="category.value">
+                            {{i+1}}. {{ category.label }}
+                        </option>
                     </select>
                 </div>
                 <div class="col-md-2 form-group">
@@ -69,6 +58,7 @@
             Monthly Statement of {{pfColHead}}- <b><u>{{pfMonth|date:'MMMM-yyyy'}}</u></b><br>
             {{salaryHead}}</p>
 
+
         <table class="table  border-dark  ">
             <thead>
                 <tr>
@@ -91,7 +81,7 @@
                 </tr>
             </thead>
             <tbody>
-                <tr  *ngFor="let pf of empPF;let i =index">
+                <tr *ngFor="let pf of empPF;let i =index">
                     <td style="text-align:center;padding-right:5px">{{i+1}}</td>
                     <td style="text-align: left;padding-left: 5px;">{{pf.empName}}</td>
                     <td style="text-align: left;padding-left: 5px;padding-right: 5px;">{{pf.designation}} </td>

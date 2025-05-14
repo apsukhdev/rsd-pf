@@ -10,18 +10,10 @@
                     <select class="form-control" id="reportType" name="reportType" [(ngModel)]="reportType"
                         #reportTypeControl="ngModel"  (change)="getEmployees($event)">
                         <option value="0">Select</option>
-                        <option value="1">GIA 95% Teaching CPF-10% of Basic</option>
-                        <option value="2">GIA 75% Teaching CPF-10% of Basic</option>
-                        <option value="10">GIA 75% Non Teaching CPF-10% of Basic</option>
-                        <option value="3">GIA 95% Teaching EPF-12% of Basic+DA</option>
-                        <option value="4">GIA 95% Non Teaching EPF-12% of Basic+DA</option>
-                        <option value="5">Teaching Staff Regular-Management Account</option>
-                        <option value="6">Innovative Staff</option>
-                        <option value="7">Managment Education Staff</option>
-                        <option value="8">Management Non Teaching Staff</option>
-                        <option value="9">Casual Staff</option>
-                        <option value="11">Teaching Staff Regular-Management Account-3 Teachers</option>
-                    </select>
+                        <option *ngFor="let category of staffCategories;let i = index" [value]="category.value">
+                            {{i+1}}. {{ category.label }}
+                        </option>
+                    </select>                  
                 </div>
                 <div class="col-md-4 form-group">
                     <label for="employee" class="control-label">Select Employee for Report</label>

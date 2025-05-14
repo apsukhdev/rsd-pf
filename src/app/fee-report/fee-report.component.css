@@ -28,3 +28,6 @@ span{
     font-style: italic;
     font-weight: bold;
 }
+.read-only-style {
+    opacity: 0.6; /* Makes the section appear grayed-out */
+}

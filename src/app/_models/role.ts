@@ -1,5 +1,6 @@
 ﻿export enum Role {
-    User = 'User',
-    Admin = 'Admin',
-    Salary = 'Salary',
+    User = 'role_user',
+    Admin = 'role_admin',
+    Salary = 'role_salary',
+    Fee='role_fee',
 }

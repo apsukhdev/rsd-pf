@@ -6,36 +6,45 @@
             <div class="panel-heading">Custom Financial Report</div>
             <div class="panel-body">
                 <div class="row">
-                    <div class="col-sm-2 md-2 form-group">
+                    <div class="col-sm-3 sm-2 md-2 form-group">
+                        <label for="userId" class="control-label">Transaction Type</label>
+                        <select class="form-control" formControlName="dateType" id="dateType" name="dateType">
+                            <option value="tdate">Received</option>
+                            <option value="adate">Receivable</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-3 md-2 form-group">
                         <label for="sessionId" class="control-label">Select Session</label>
-                        <select class="form-control" formControlName="sessionId" id="sessionId" name="sessionId" (click)="setBooleans()">
+                        <select class="form-control" formControlName="sessionId" id="sessionId" name="sessionId"
+                            (click)="setBooleans()">
                             <option value="-1" select>Select</option>
                             <option *ngFor="let session of sessions" value="{{session.sessionId}}">
                                 {{session.sessionName}}
                             </option>
                         </select>
                     </div>
-                    <div class="col-sm-2 md-2 form-group">
+                    <div class="col-sm-3 md-2 form-group">
                         <label for="dob" class="control-label">Start Date</label>
                         <input type="text" class="form-control" bsDatepicker name="startDate"
                             [bsConfig]="datePickerConfig" id="startDate" formControlName="startDate" placement="bottom">
                     </div>
-                    <div class="col-sm-2 md-2 form-group">
+                    <div class="col-sm-3 md-2 form-group">
                         <label for="dob" class="control-label">End Date</label>
                         <input type="text" class="form-control" bsDatepicker name="endDate"
                             [bsConfig]="datePickerConfig" id="endDate" formControlName="endDate" placement="bottom">
                     </div>
-                    <div class="col-sm-3 sm-2 md-2 form-group">
+                    <div class="col-sm-3 md-2 form-group">
                         <label for="userId" class="control-label">Select User</label>
-                        <select class="form-control" formControlName="userId" id="userId" name="userId" (click)="setBooleans()">
+                        <select class="form-control" formControlName="userId" id="userId" name="userId"
+                            (click)="setBooleans()">
                             <option value="-1" select>Select</option>
                             <option value="4">Rakesh Kumar</option>
                             <option value="3">Jaswant Handa</option>
                         </select>
                     </div>
-                    <div class="col-sm-3 md-3 form-group">
-                        <label for="category" class="control-label">Select Category</label>
-                        <select class="form-control" (change)="selectCheckBoxes()" formControlName="category"
+                    <div class="col-sm-4 md-3 form-group">
+                        <label for="category" class="control-label">Select Class Category</label>
+                        <select class="form-control" (change)="selectCheckBoxes($event)" formControlName="category"
                             id="category" name="category">
                             <option value="-1" select>Select</option>
                             <option value="ug">All Under Graduate</option>
@@ -57,9 +66,13 @@
                 <div class="row pre-scrollable">
                     <div formArrayName="classIds">
                         <div class="col-sm-3 form-group form-check"
-                            *ngFor="let class of feeForm.get('classIds')?.value; let i = index" [formGroupName]="i">
-                            <input type="checkbox" formControlName="isChecked">
+                            *ngFor="let class of feeForm.get('classIds')?.value; let i = index" [formGroupName]="i"
+                            [ngStyle]="{ 'pointer-events': isReadOnly ? 'none' : 'auto' }"
+                            [ngClass]="{ 'read-only-style': isReadOnly }">
+                            <label>
+                            <input type="checkbox" formControlName="isChecked" (change)="onCheckChange(class.classId,class.className,$event)">
                             {{ class.className }}
+                        </label>
                         </div>
                     </div>
                 </div>
@@ -91,19 +104,24 @@
                     <button type="button" class="btn btn-primary form-control" (click)="getHeadWiseFee()">Head
                         Wise</button>
                 </div>
+                <div class="form-group col-sm-3">
+                    <button type="button" class="btn btn-primary form-control"
+                        (click)=" getClassCategoryHeadWiseFee()">College A/c Head
+                        Wise</button>
+                </div>
                 <p>&nbsp;</p>
             </div>
         </div>
         <!-- {{feeForm.value|json}} -->
     </form>
-    <div *ngIf="showLoadingIndicator"> 
+    <div *ngIf="showLoadingIndicator">
         <img src="{{loaderUrl}}" width="400px">
-      </div> 
-    <div class="container" *ngIf="isHeadWise || isAccountWise">
+    </div>
+    <div class="container" *ngIf="isHeadWise || isAccountWise||isClassCategoryHeadWise">
         <div class="container" id="print-section">
             <h4>Session:<span> {{getSessionDisplayName()}}</span>,
-                For the Period:<span>{{feeForm.get('startDate')?.value|date:'dd-MM-YYYY'}}</span> -
-                <span>{{feeForm.get('endDate')?.value|date:"dd-MM-YYYY"}}</span>,
+                For the Period:<span>{{feeForm.get('startDate')?.value|date:'dd-MM-yyyy'}}</span> -
+                <span>{{feeForm.get('endDate')?.value|date:"dd-MM-yyyy"}}</span>,
                 User: <span>{{ getUserDisplayName() }}</span> ,
                 Courses: <span>{{schemeHead}}</span>
             </h4>
@@ -156,18 +174,53 @@
                 </tbody>
             </table>
 
-            <table>
+            <table class="table table-hover display" *ngIf="isClassCategoryHeadWise" style="max-width:900px">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <!-- <th>Session</th> -->
+                        <th>Head</th>
+                        <th>Sub Head</th>
+                        <th class="text-right">Amount</th>
+                        <th class="text-right">Management</th>
+                        <th class="text-right">UG</th>
+                        <th class="text-right">PG</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let heads of headsAmount;let i=index">
+                        <td>{{i+1}}</td>
+                        <!-- <td>{{heads.session}}</td> -->
+                        <td>{{heads.head}}</td>
+                        <td>{{heads.subhead}}</td>
+                        <td class="text-right">{{heads.amount|number:'0.2'}}</td>
+                        <td class="text-right">{{heads.management|number:'0.2'}}</td>
+                        <td class="text-right">{{heads.ug|number:'0.2'}}</td>
+                        <td class="text-right">{{heads.pg|number:'0.2'}}</td>
+                    </tr>
+                    <tr>
+                        <th colspan="3" class="text-right"> Total: </th>
+                        <th class="text-right">{{total|number:'0.2'}}</th>
+                        <th class="text-right">{{managementTotal|number:'0.2'}}</th>
+                        <th class="text-right">{{ugTotal|number:'0.2'}}</th>
+                        <th class="text-right">{{pgTotal|number:'0.2'}}</th>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- <table>
                 <tr>
-                  <th *ngFor="let value of transposed[0].values">{{ value }}</th>
+                    <th *ngFor="let value of transposed[0].values">{{ value }}</th>
                 </tr>
                 <tr>
-                  <td *ngFor="let value of transposed[1].values">{{ value }}</td>
+                    <td *ngFor="let value of transposed[1].values">{{ value }}</td>
                 </tr>
-              </table>
+            </table> -->
         </div>
         <div class="container">
             <button [useExistingCss]="true" printSectionId="print-section" ngxPrint class="btn btn-tool-bar"
                 style="float:right"><span class="glyphicon glyphicon-print"></span></button>
         </div>
     </div>
+
 </div>

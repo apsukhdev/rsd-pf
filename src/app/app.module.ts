@@ -21,7 +21,7 @@ import { ArrearComponent } from './employee/generate/arrear.component';
 import { FeeReportComponent } from './fee-report/fee-report.component';
 
 // used to create fake backend
-import { fakeBackendProvider } from './_helpers';
+//import { fakeBackendProvider } from './_helpers';
 
 import { JwtInterceptor, ErrorInterceptor } from './_helpers';
 import { HomeComponent } from './home';
@@ -30,6 +30,9 @@ import { LoginComponent } from './login';
 import { LeaveMasterComponent } from './employee/leave/leave-master.component';
 import { GrantLeaveComponent } from './employee/leave/grant-leave.component';
 import { AttachmentComponent } from './employee/leave/attachment.component';
+import { SummaryAdjustmentComponent } from './summary/adjustment/summary-adjustment.component';
+
+import { GetSummaryComponent } from './summary/get-summary/get-summary.component';
 
 //import { DataTablesModule } from "angular-datatables";
 
@@ -52,6 +55,9 @@ import { AttachmentComponent } from './employee/leave/attachment.component';
     LeaveMasterComponent,
     GrantLeaveComponent,
     AttachmentComponent,
+    SummaryAdjustmentComponent,
+    GetSummaryComponent
+
 
 
   ],
@@ -73,8 +79,10 @@ import { AttachmentComponent } from './employee/leave/attachment.component';
     { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
 
     // provider used to create fake backend
-    fakeBackendProvider
+   // fakeBackendProvider
   ],
   bootstrap: [AppComponent]
 })
-export class AppModule { }
+export class AppModule { 
+
+}

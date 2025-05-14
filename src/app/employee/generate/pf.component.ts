@@ -10,6 +10,7 @@ import { DatePipe, formatDate } from '@angular/common';
 import Swal from 'sweetalert2';
 import { BasicService } from '../basic.service';
 import { environment } from 'src/environments/environment';
+import { StaffCategoryService } from 'src/app/shared/staff-category.service';
 
 @Component({
   selector: 'app-ppf',
@@ -17,7 +18,6 @@ import { environment } from 'src/environments/environment';
   styleUrls: ['./pf.component.css']
 })
 export class PfComponent implements OnInit {
-  
   selectedId?: any;
   basic: any;
   pfMonth: Date = new Date();
@@ -36,11 +36,12 @@ export class PfComponent implements OnInit {
   isGenerated: boolean = false;
   readonly retirementAge = 60;
   showLoadingIndicator: boolean = false;
-  loaderURL:string='';
+  loaderURL: string = '';
   recordFound: number = -1;
   monthPickerConfig?: Partial<BsDatepickerConfig>;
-  constructor(private basicService: BasicService, private pfService: PfService) {
-    this.monthPickerConfig={
+  staffCategories: { value: number, label: string }[] = [];
+  constructor(private basicService: BasicService, private pfService: PfService, private staffCategoryService: StaffCategoryService) {
+    this.monthPickerConfig = {
       containerClass: 'theme-dark-blue',
       minMode: 'month',
       adaptivePosition: true,
@@ -51,7 +52,11 @@ export class PfComponent implements OnInit {
 
   ngOnInit(): void {
     this.refreshList();
-    this.loaderURL=environment.loaderUrl;
+    this.loaderURL = environment.loaderUrl;
+    this.staffCategoryService.getStaffCategories().subscribe(categories => {
+      this.staffCategories = categories;
+    })
+
   }
   refreshList() {
   }
@@ -59,8 +64,8 @@ export class PfComponent implements OnInit {
     const datepipe: DatePipe = new DatePipe('en-US');
     var pfm = new Date(this.pfMonth);
     var firstDay = new Date(pfm.getFullYear(), pfm.getMonth(), 1);
-    const startMonth = datepipe.transform(firstDay,'yyyy-MM-dd');
-    this.basicService.getBasicListWithEName(startMonth+'',this.reportType).subscribe((res: any) => {
+    const startMonth = datepipe.transform(firstDay, 'yyyy-MM-dd');
+    this.basicService.getBasicListWithEName(startMonth + '', this.reportType).subscribe((res: any) => {
       // this.basicService.basic = res as any[];
       this.basic = res;
       this.title = "Create Basic for..";
@@ -103,9 +108,13 @@ export class PfComponent implements OnInit {
         }
         else if (this.basic[i].ppfType === "EPF 12% of Basic+DA-Max-1800") {
           this.eps = Math.round(this.basic[i].basicPay * 8.33 / 100);
-          this.basic[i].share1 = Math.round((this.basic[i].basicPay + (this.basic[i].basicPay * this.basic[i].da / 100)) * this.basic[i].epf / 100);
-          this.basic[i].share2 = Math.round((this.basic[i].basicPay + (this.basic[i].basicPay * this.basic[i].da / 100)) * this.basic[i].epf / 100 - this.eps);
+          /*this.basic[i].share1 = Math.round((this.basic[i].basicPay + (this.basic[i].basicPay * this.basic[i].da / 100)) * this.basic[i].epf / 100);
+          this.basic[i].share2 = Math.round((this.basic[i].basicPay + (this.basic[i].basicPay * this.basic[i].da / 100)) * this.basic[i].epf / 100 - this.eps);*/
+          this.basic[i].share1 = Math.round(this.basic[i].basicPay * this.basic[i].epf / 100);
+          this.basic[i].share2 = Math.round(this.basic[i].basicPay * this.basic[i].epf / 100 - this.basic[i].eps);
+
           this.basic[i].eps = this.basic[i].share1 - this.basic[i].share2;
+         
           if (this.basic[i].share1 > 1800) {
             this.basic[i].share1 = 1800;
             this.basic[i].share2 = 550;
@@ -119,14 +128,12 @@ export class PfComponent implements OnInit {
           this.basic[i].eps = 0;
           this.basic[i].totalPF = 0;
         }
-
         const date = new Date(this.pfMonth);
         const offset = date.getTimezoneOffset();
         if (offset < 0) {
           date.setHours(12, 0, 0);
         }
         this.pfMonth = new Date(date);
-
         //copying data into object for saving 
         this.pf.push({
           empId: this.basic[i].id,
@@ -139,7 +146,6 @@ export class PfComponent implements OnInit {
           eps: this.basic[i].eps === undefined ? 0 : this.basic[i].eps,
           pfDate: new Date(this.pfMonth),
           reportType: this.reportType
-
         });
       }
     })
@@ -155,9 +161,19 @@ export class PfComponent implements OnInit {
       this.basic[i].totalPF = this.basic[i].share1 + this.basic[i].share2;
     }
     else if (this.basic[i].ppfType === "EPF 12% of Basic") {
-      this.basic[i].eps = 1250;
-      this.basic[i].share1 = Math.round((parseInt(this.basic[i].basicPay) + (this.basic[i].basicPay * this.basic[i].da / 100)) * this.basic[i].epf / 100);
-      this.basic[i].share2 = Math.round((parseInt(this.basic[i].basicPay) + (this.basic[i].basicPay * this.basic[i].da / 100)) * this.basic[i].epf / 100 - this.basic[i].eps);
+      /* was used before May 2023 */
+      /*this.basic[i].share1 = Math.round((this.basic[i].basicPay + (this.basic[i].basicPay * this.basic[i].da / 100)) * this.basic[i].epf / 100);
+      this.basic[i].share2 = Math.round((this.basic[i].basicPay + (this.basic[i].basicPay * this.basic[i].da / 100)) * this.basic[i].epf / 100 - this.basic[i].eps);
+      */
+      // now onwards 12% only on basic pay
+     
+      this.basic[i].share1 = Math.round(this.basic[i].basicPay * this.basic[i].epf / 100);
+      this.basic[i].share2 = Math.round(this.basic[i].basicPay * this.basic[i].epf / 100 - this.basic[i].eps);
+      //console.log(this.basic[i].share1, ', ', this.basic[i].share2)
+      if (this.basic[i].share1 < 1800) {
+        this.basic[i].share1 = 1800;//for Naveen, Ram Lakhan and Jai Parkash
+        this.basic[i].share2 = 1800 - this.basic[i].eps;
+      }
       if (new Date(this.basic[i].dob) !== undefined)
         if (this.getRetiringMonths(this.basic[i].dob) <= 24) {
           this.basic[i].share2 = this.basic[i].share2 + this.basic[i].eps;
@@ -167,8 +183,8 @@ export class PfComponent implements OnInit {
     }
     else if (this.basic[i].ppfType === "EPF 12% of Basic+DA-Max-1800") {
       this.eps = Math.round(this.basic[i].basicPay * 8.33 / 100);
-      this.basic[i].share1 = Math.round((this.basic[i].basicPay + (this.basic[i].basicPay * this.basic[i].da / 100)) * this.basic[i].epf / 100);
-      this.basic[i].share2 = Math.round((this.basic[i].basicPay + (this.basic[i].basicPay * this.basic[i].da / 100)) * this.basic[i].epf / 100 - this.eps);
+      this.basic[i].share1 = Math.round(this.basic[i].basicPay * this.basic[i].epf / 100);
+      this.basic[i].share2 = Math.round(this.basic[i].basicPay * this.basic[i].epf / 100 - this.eps);
       this.basic[i].eps = this.basic[i].share1 - this.basic[i].share2;
       if (this.basic[i].share1 > 1800) {
         this.basic[i].share1 = 1800;

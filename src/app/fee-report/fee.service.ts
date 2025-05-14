@@ -33,6 +33,19 @@ public getClassesFeeHeadWise(param:any):Observable<any>{
   return this.http.get<any>(this.baseURL+`/classes-fee-head-wise/`,{params:param});
   //return this.http.put(this.baseURL + `/classes-fee/`, classId).pipe(catchError(this.handleError));;
 }
+//added on 10-08-2024
+public getClassCategoryHeadWiseFee(param:any):Observable<any>{
+  var params = param;
+ // console.log(params);
+  return this.http.get<any>(this.baseURL+`/classes-fee-class-category-head-wise/`,{params:param});
+  //return this.http.put(this.baseURL + `/classes-fee/`, classId).pipe(catchError(this.handleError));;
+}
+public getSessionName(param:any):Observable<any>{
+  var params = param;
+ // console.log(params);
+  return this.http.get<any>(this.baseURL+`/session-name/`,{params:param});
+  //return this.http.put(this.baseURL + `/classes-fee/`, classId).pipe(catchError(this.handleError));;
+}
 
 private handleError(errorResponse:HttpErrorResponse){
   if(errorResponse.error instanceof ErrorEvent){

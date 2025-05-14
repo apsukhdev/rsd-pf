@@ -12,7 +12,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { BasicInfoComponent } from '../basic-info/basic-info.component';
 import { FdComponent } from '../generate/fd.component';
 import { environment } from 'src/environments/environment';
-
+import { StaffCategoryService } from 'src/app/shared/staff-category.service';
 //import { DataTableDirective } from 'angular-datatables';
 
 @Component({
@@ -43,7 +43,8 @@ export class PersonalInfoComponent implements OnInit, OnDestroy {
   dobDatePickerConfig: Partial<BsDatepickerConfig>;
   dojDatePickerConfig: Partial<BsDatepickerConfig>;
   dolDatePickerConfig: Partial<BsDatepickerConfig>;
-  constructor(private fb: FormBuilder, private employeeService: EmployeeService, private leaveService: LeaveService, public dialog: MatDialog) {
+  staffCategories: { value: number, label: string }[] = [];
+  constructor(private fb: FormBuilder, private employeeService: EmployeeService, private leaveService: LeaveService, public dialog: MatDialog,private staffCategoryService:StaffCategoryService) {
     var dt = new Date();
     this.dobDatePickerConfig = Object.assign({},
       {
@@ -114,6 +115,9 @@ export class PersonalInfoComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.leaveService.getStaffCategory().subscribe((res: any) => {
       this.staffLeaveCategory = res;
+    })
+    this.staffCategoryService.getStaffCategories().subscribe(categories => {
+      this.staffCategories = categories;
     })
     this.refreshList('');
     /*this.dtOptions = {

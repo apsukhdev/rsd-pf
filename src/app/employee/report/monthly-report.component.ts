@@ -8,6 +8,7 @@ import { DatePipe } from '@angular/common';
 import { NgxPrintModule } from 'ngx-print';
 import { Event, Router, NavigationStart, NavigationEnd, RouterEvent } from '@angular/router';
 import { environment } from 'src/environments/environment';
+import { StaffCategoryService } from 'src/app/shared/staff-category.service';
 @Component({
   selector: 'app-monthly-report',
   templateUrl: './monthly-report.component.html',
@@ -40,9 +41,10 @@ export class MonthlyReportComponent implements OnInit {
   recordFound: number = -1;
   loaderUrl: string = '';
   datePickerConfig?: Partial<BsDatepickerConfig>;
+  staffCategories: { value: number, label: string }[] = [];
 
   monthPickerConfig?: Partial<BsDatepickerConfig>;
-  constructor(private reportService: ReportService, private _router: Router) {
+  constructor(private reportService: ReportService, private _router: Router,private staffCategoryService: StaffCategoryService) {
 
     this.loaderUrl = environment.loaderUrl;
     
@@ -67,6 +69,13 @@ export class MonthlyReportComponent implements OnInit {
   }
  
   ngOnInit(): void {
+    this.staffCategoryService.getStaffCategories().subscribe(categories => {
+      this.staffCategories = categories;
+    })
+  }
+  getCategoryByLabel(label: number) {
+    const category = this.staffCategories.find(category => category.value === label);
+    return category ? category.label: null; // Returns the value if found, otherwise null
   }
   refreshList() {
     const datepipe: DatePipe = new DatePipe('en-US');
@@ -87,56 +96,57 @@ export class MonthlyReportComponent implements OnInit {
       this.getSum();
       var rt = parseInt(this.reportType);
       switch (rt) {
+        
         case 1://95% 10% CPF
-          this.salaryHead = "95% Grant in Aid Teaching Staff";
+         // this.salaryHead = "95% Grant in Aid Teaching Staff";
           this.isAccountable = false;
           this.pfColHead = "CPF";
           this.pfRate = 10;
           break;
         case 2://75% 10% CPF
-          this.salaryHead = "75% Grant in Aid Teaching Staff";
+        //  this.salaryHead = "75% Grant in Aid Teaching Staff";
           this.isAccountable = false;
           this.pfColHead = "CPF";
           this.pfRate = 10;
           break;
         case 3://95% 12% Teaching staff
-          this.salaryHead = "95% Grant in Aid Teaching Staff";
+         // this.salaryHead = "95% Grant in Aid Teaching Staff";
           this.isAccountable = true;
           this.pfColHead = "EPF";
           this.pfRate = 12;
           break;
         case 4://95% 12% Non Teaching Staff
-          this.salaryHead = "95% Grant in Aid Non Teaching Staff";
+         // this.salaryHead = "95% Grant in Aid Non Teaching Staff";
           this.isAccountable = true;
           this.pfColHead = "EPF";
           this.pfRate = 12;
           break;
         case 5://management Teaching Staff 12%
-          this.salaryHead = "Management Teaching Staff Regular";
+         // this.salaryHead = "Management Teaching Staff Regular";
           this.isAccountable = true;
           this.pfColHead = "EPF";
           this.pfRate = 12;
           break;
         case 6:// Innovative staff
-          this.salaryHead = "Innovative Teaching Staff";
+          //this.salaryHead = "Innovative Teaching Staff";
           this.isAccountable = true;
           this.pfColHead = "EPF";
           this.pfRate = 12;
           break;
         case 7://  Management Education Staff
-          this.salaryHead = "Management Education Department";
+        //  this.salaryHead = "Management Education Department";
           this.isAccountable = true;
           this.pfColHead = "EPF";
           this.pfRate = 12;
           break;
         case 8://Management  Non Teaching  staff
-          this.salaryHead = "Management Non Teaching Staff";
+        //  this.salaryHead = "Management Non Teaching Staff";
           this.isAccountable = true;
           this.pfColHead = "EPF";
           this.pfRate = 12;
           break;
         case 9://Casual Staff
-          this.salaryHead = "Casual Staff";
+        //  this.salaryHead = "Casual Staff";
           this.isAccountable = true;
           this.pfColHead = "EPF";
           this.pfRate = 12;
@@ -147,7 +157,7 @@ export class MonthlyReportComponent implements OnInit {
           this.pfRate = 10;
           break;
         case 11://management Teaching Staff 12% -3 Teachers
-          this.salaryHead = "Management Teaching Staff Regular";
+         // this.salaryHead = "Management Teaching Staff Regular";
           this.isAccountable = true;
           this.pfColHead = "EPF";
           this.pfRate = 12;
@@ -158,6 +168,8 @@ export class MonthlyReportComponent implements OnInit {
           this.pfColHead = "default";
           this.pfRate = 25;
       }
+      const categoryValue = this.getCategoryByLabel(rt);
+      this.salaryHead = categoryValue !== null ? categoryValue : '';
       this.showLoadingIndicator = false;
     })
   }
@@ -190,6 +202,8 @@ export class MonthlyReportComponent implements OnInit {
       else if (rt == 4)
         this.basicPayAdminChargesTotal+=this.empPF[i].basicPay<15000?15000:this.empPF[i].basicPay;
       else if(rt==5)
+        this.basicPayAdminChargesTotal+=this.empPF[i].basicPay>15000?15000:this.empPF[i].basicPay;
+      else if(rt==6)
         this.basicPayAdminChargesTotal+=this.empPF[i].basicPay>15000?15000:this.empPF[i].basicPay;
       else if(rt==7)
         this.basicPayAdminChargesTotal+=this.empPF[i].basicPay>15000?15000:this.empPF[i].basicPay;

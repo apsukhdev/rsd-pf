@@ -11,6 +11,7 @@ import { Event, Router, NavigationStart, NavigationEnd, RouterEvent } from '@ang
 import { environment } from 'src/environments/environment';
 import { FdService } from '../fd.service';
 import { ArrearService } from '../arrear.service';
+import { StaffCategoryService } from 'src/app/shared/staff-category.service';
 @Component({
   selector: 'app-annually',
   templateUrl: './annual-report.component.html',
@@ -47,7 +48,8 @@ export class AnnualReportComponent implements OnInit {
   totalArrear:number;
   totalBasicPay:number;
   monthPickerConfig?: Partial<BsDatepickerConfig>;
-  constructor(private employeeService: EmployeeService, private reportService: ReportService, private fdService: FdService, private interestService:InterestService,private arrearService:ArrearService, private _router: Router) {
+  staffCategories: { value: number, label: string }[] = [];
+  constructor(private employeeService: EmployeeService, private reportService: ReportService, private fdService: FdService, private interestService:InterestService,private arrearService:ArrearService, private _router: Router,private staffCategoryService: StaffCategoryService) {
     var dt = new Date();
     this.monthPickerConfig={
       containerClass: 'theme-dark-blue',
@@ -74,14 +76,17 @@ export class AnnualReportComponent implements OnInit {
   }
   ngOnInit(): void {
     this.isGenerated = false;
-    this.employeeService.getEmployeeList().subscribe((res) => {
+   /* this.employeeService.getEmployeeList().subscribe((res) => {
       //this.reportService.empPF = res as EmployeePF[];
       this.recordFound = res.length;
       
       // if (res.length == 0)
       //  this.isGenerated=false;
       this.employees = res;
-    });
+    });*/
+    this.staffCategoryService.getStaffCategories().subscribe(categories => {
+      this.staffCategories = categories;
+    })
     this.loaderUrl=environment.loaderUrl;
     this.showLoadingIndicator=false;
   }

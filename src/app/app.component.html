@@ -61,18 +61,27 @@
             <li><a routerLink="/annual-report" href="#">Annual Report</a></li>
           </ul>
         </li>
-       
-          <li class="dropdown" *ngIf="isSalary || isAdmin">
-            <a class="dropdown-toggle" data-toggle="dropdown" href="#">Leave
-              <span class="caret"></span></a>
-            <ul class="dropdown-menu">
-              <li><a routerLink="/leave-master" href="#">Leave Master</a></li>
-              <li><a routerLink="/grant-leave" href="#">Grant Leave</a></li>
-            </ul>
-          </li>
- 
-        <li><a routerLink="/fee-report" href="#" *ngIf="isSalary || isAdmin">Fee Report</a></li>
-       
+
+        <li class="dropdown" *ngIf="isSalary || isAdmin">
+          <a class="dropdown-toggle" data-toggle="dropdown" href="#">Leave
+            <span class="caret"></span></a>
+          <ul class="dropdown-menu">
+            <li><a routerLink="/leave-master" href="#">Leave Master</a></li>
+            <li><a routerLink="/grant-leave" href="#">Grant Leave</a></li>
+          </ul>
+        </li>
+
+        <li><a routerLink="/fee-report" href="#" *ngIf="isFee || isAdmin">Fee Report</a></li>
+
+        <li class="dropdown"  *ngIf="isFee || isAdmin">
+          <a class="dropdown-toggle" data-toggle="dropdown" href="#">Summary
+            <span class="caret"></span></a>
+          <ul class="dropdown-menu">
+            <li><a routerLink="/summary/adjustment" href="#">Adjustment</a></li>
+            <li><a routerLink="/summary/get-summary" href="#">Get Summary</a></li>
+
+          </ul>
+        </li>
         <li><a href="http://192.168.1.116/rsdo/" target="_blank">Old Software</a></li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
