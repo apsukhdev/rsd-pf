@@ -39,10 +39,11 @@
                             (click)="setBooleans()">
                             <option value="-1" select>Select</option>
                             <option value="4">Rakesh Kumar</option>
+                            <option value="16">Dhansham</option>
                             <option value="3">Jaswant Handa</option>
                         </select>
                     </div>
-                    <div class="col-sm-4 md-3 form-group">
+                    <div class="col-sm-3 md-3 form-group">
                         <label for="category" class="control-label">Select Class Category</label>
                         <select class="form-control" (change)="selectCheckBoxes($event)" formControlName="category"
                             id="category" name="category">
@@ -53,6 +54,17 @@
                             <option value="pg">Post Graduate</option>
                             <option value="pgsf">Post Graduate Self Finance</option>
                             <option value="all">All Classes</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-3 md-3 form-group">
+                        <label for="paymentMode" class="control-label">Select Payment Mode</label>
+                        <select class="form-control" formControlName="paymentMode" id="paymentMode" name="paymentMode">
+                            <option value="-1" select>Select</option>
+                            <option value="Cash" selected>Cash</option>
+                            <option value="Online">Online</option>
+                            <option value="Cheque">Cheque</option>
+                            <option value="UPI">UPI</option>
+                            <option value="Swipe">Swipe</option>
                         </select>
                     </div>
                 </div>
@@ -70,9 +82,10 @@
                             [ngStyle]="{ 'pointer-events': isReadOnly ? 'none' : 'auto' }"
                             [ngClass]="{ 'read-only-style': isReadOnly }">
                             <label>
-                            <input type="checkbox" formControlName="isChecked" (change)="onCheckChange(class.classId,class.className,$event)">
-                            {{ class.className }}
-                        </label>
+                                <input type="checkbox" formControlName="isChecked"
+                                    (change)="onCheckChange(class.classId,class.className,$event)">
+                                {{ class.className }}
+                            </label>
                         </div>
                     </div>
                 </div>
@@ -122,8 +135,9 @@
             <h4>Session:<span> {{getSessionDisplayName()}}</span>,
                 For the Period:<span>{{feeForm.get('startDate')?.value|date:'dd-MM-yyyy'}}</span> -
                 <span>{{feeForm.get('endDate')?.value|date:"dd-MM-yyyy"}}</span>,
-                User: <span>{{ getUserDisplayName() }}</span> ,
-                Courses: <span>{{schemeHead}}</span>
+                User: <span>{{ getUserDisplayName() }}</span>,
+                Courses: <span>{{schemeHead}}</span>,
+                Payment Mode: <span>{{getPaymentModeDisplayName()}}</span>
             </h4>
             <table class="table table-hover display" *ngIf="isAccountWise" style="max-width:500px;">
                 <thead>
@@ -220,6 +234,7 @@
         <div class="container">
             <button [useExistingCss]="true" printSectionId="print-section" ngxPrint class="btn btn-tool-bar"
                 style="float:right"><span class="glyphicon glyphicon-print"></span></button>
+
         </div>
     </div>
 

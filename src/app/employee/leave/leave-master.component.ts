@@ -5,6 +5,7 @@ import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
 import { DatePipe } from '@angular/common';
 import { Leave } from '../../model/entity/leave';
 import Swal from 'sweetalert2';
+import { environment } from 'src/environments/environment';
 //import { MatSelectSearchVersion } from 'ngx-mat-select-search';
 
 @Component({
@@ -14,7 +15,6 @@ import Swal from 'sweetalert2';
 })
 export class LeaveMasterComponent implements OnInit {
   empId: number = 0;
-  isGenerated: boolean = false;
   staffCategory: any;
   employees: any;
   leaves: Leave[] = [];
@@ -23,6 +23,10 @@ export class LeaveMasterComponent implements OnInit {
   endDate: Date = new Date();
   start: any;
   end: any;
+  isSaved: boolean = false;
+  isTable: boolean = false;
+  isLoader: boolean = false;
+  loaderURL: string = '';
   monthPickerConfig?: Partial<BsDatepickerConfig>;
   constructor(private leaveService: LeaveService) {
     this.startDate = new Date();
@@ -33,74 +37,46 @@ export class LeaveMasterComponent implements OnInit {
     this.leaveService.getStaffCategory().subscribe((res: any) => {
       this.staffCategory = res;
     })
+    this.isSaved = true;
+    this.loaderURL = this.loaderURL = environment.loaderUrl;
+
+
   }
-  
-  getEmployees(e: any): void {
-    this.isGenerated = false;
-    //this.recordFound=0;
-    this.leaveService.getLeaveCategoryStaffList(this.employeeType).subscribe((res) => {
-      this.employees = res;
-      if (res.length > 0)
-        this.isGenerated = true;
-      let currentYear = new Date().getFullYear();
-      this.leaves.splice(0, this.leaves.length); //emptying objected
-      for (let i = 0; i < this.employees.length; i++) {
-        let serviceYear = currentYear - new Date(this.employees[i].doj).getFullYear();
-        //console.log('Service years', serviceYear);
-        //GIA Teaching
-        if (this.employeeType == 1) {
-          if (this.employees[i].gender === 'Female') {
-            this.employees[i].casual = '20';
-            this.employees[i].medical = '10';
-            this.employees[i].earned = '8';
-          }
-          else {
-            if (serviceYear >= 15)
-              this.employees[i].casual = '20';
-            else if (serviceYear >= 10)
-              this.employees[i].casual = '15';
-            else
-              this.employees[i].casual = '10';
-            this.employees[i].medical = '10';
-            this.employees[i].earned = '8';
-          }
-        } else  //Managament Teaching
-          if (this.employeeType == 2) {
-            if (this.employees[i].gender === 'Female') {
-              this.employees[i].casual = '20';
-              this.employees[i].medical = '10';
-              this.employees[i].earned = '8';
-            }
-            else {
-              if (serviceYear >= 15)
-                this.employees[i].casual = '20';
-              else if (serviceYear >= 10)
-                this.employees[i].casual = '15';
-              else
-                this.employees[i].casual = '10';
-              this.employees[i].medical = '10';
-              this.employees[i].earned = '8';
-            }
-          } else
-            //DPI Office
-            if (this.employeeType == 3) {
-              if (this.employees[i].gender === 'Female') {
-                this.employees[i].casual = '20';
-                this.employees[i].medical = '10';
-                this.employees[i].earned = '30';
+  getEmployees(): void {
+    this.leaveService.getLeaveStatus(this.employeeType, this.startDate).then(data => {
+
+      if (data === false) {
+
+        this.isTable = false;
+        //this.recordFound=0;
+        this.isLoader = true;
+        this.leaveService.getLeaveCategoryStaffList(this.employeeType).subscribe((res) => {
+          this.employees = res;
+          if (res.length > 0) {
+            this.isTable = true;
+            this.isLoader = false;
+            let currentYear = new Date().getFullYear();
+            this.leaves.splice(0, this.leaves.length); //emptying objected
+
+            for (let i = 0; i < this.employees.length; i++) {
+              let currentDate = new Date();
+              let doj = new Date(this.employees[i].doj);
+              // Calculate year difference first
+              let serviceYear = currentDate.getFullYear() - doj.getFullYear();
+              // Check if anniversary has not occurred yet this year
+              let hasAnniversaryPassed = (
+                currentDate.getMonth() > doj.getMonth() ||
+                (currentDate.getMonth() === doj.getMonth() && currentDate.getDate() >= doj.getDate())
+              );
+
+              if (!hasAnniversaryPassed) {
+                serviceYear -= 1; // Anniversary hasn't passed yet, so subtract 1 year
               }
-              else {
-                if (serviceYear >= 15)
-                  this.employees[i].casual = '20';
-                else if (serviceYear >= 10)
-                  this.employees[i].casual = '15';
-                else
-                  this.employees[i].casual = '10';
-                this.employees[i].medical = '10';
-                this.employees[i].earned = '30';
-              }
-            } else  //DPI Lab Staff
-              if (this.employeeType == 4) {
+
+              // Determine leave
+              //employee type - employee leave category type 
+              // Grant in aid
+              if (this.employeeType == 1) {
                 if (this.employees[i].gender === 'Female') {
                   this.employees[i].casual = '20';
                   this.employees[i].medical = '10';
@@ -116,59 +92,110 @@ export class LeaveMasterComponent implements OnInit {
                   this.employees[i].medical = '10';
                   this.employees[i].earned = '8';
                 }
-              } else
-                //Adhoc Teaching
-                if (this.employeeType == 5) {
+              } else  //Managament Teaching
+                if (this.employeeType == 2) {
                   if (this.employees[i].gender === 'Female') {
-                    this.employees[i].casual = '10';
-                    this.employees[i].medical = '0';
-                    this.employees[i].earned = '0';
+                    this.employees[i].casual = '20';
+                    this.employees[i].medical = '10';
+                    this.employees[i].earned = '8';
                   }
                   else {
-                    this.employees[i].casual = '10';
-                    this.employees[i].medical = '0';
-                    this.employees[i].earned = '0';
-                  }
-                } else  //Adhoc Office
-                  if (this.employeeType == 6) {
-                    if (this.employees[i].gender === 'Female') {
+                    if (serviceYear >= 15)
+                      this.employees[i].casual = '20';
+                    else if (serviceYear >= 10)
+                      this.employees[i].casual = '15';
+                    else
                       this.employees[i].casual = '10';
-                      this.employees[i].medical = '0';
-                      this.employees[i].earned = '0';
+                    this.employees[i].medical = '10';
+                    this.employees[i].earned = '8';
+                  }
+                } else
+                  //DPI Office
+                  if (this.employeeType == 3) {
+                    if (this.employees[i].gender === 'Female') {
+                      this.employees[i].casual = '20';
+                      this.employees[i].medical = '10';
+                      this.employees[i].earned = '30';
                     }
                     else {
-                      this.employees[i].casual = '10';
-                      this.employees[i].medical = '0';
-                      this.employees[i].earned = '0';
+                      if (serviceYear >= 15)
+                        this.employees[i].casual = '20';
+                      else if (serviceYear >= 10)
+                        this.employees[i].casual = '15';
+                      else
+                        this.employees[i].casual = '10';
+                      this.employees[i].medical = '10';
+                      this.employees[i].earned = '30';
                     }
-                  }
-        this.leaves.push({
-          empId: this.employees[i].id,
-          casual: this.employees[i].casual,
-          medical: this.employees[i].medical,
-          earned: this.employees[i].earned,
-          remarks: '',
-          startDate: new Date(this.startDate),
-          endDate:new Date(this.endDate),
+                  } else  //DPI Lab Staff
+                    if (this.employeeType == 4) {
+                      if (this.employees[i].gender === 'Female') {
+                        this.employees[i].casual = '20';
+                        this.employees[i].medical = '10';
+                        this.employees[i].earned = '8';
+                      }
+                      else {
+                        if (serviceYear >= 15)
+                          this.employees[i].casual = '20';
+                        else if (serviceYear >= 10)
+                          this.employees[i].casual = '15';
+                        else
+                          this.employees[i].casual = '10';
+                        this.employees[i].medical = '10';
+                        this.employees[i].earned = '8';
+                      }
+                    } else
+                      //Adhoc Teaching
+                      if (this.employeeType == 5) {
+                         if (serviceYear >= 15)
+                            this.employees[i].casual = '15';
+                          else if (serviceYear >= 10)
+                            this.employees[i].casual = '15';
+                          else
+                            this.employees[i].casual = '10';
+
+                          this.employees[i].medical = '0';
+                          this.employees[i].earned = '0';
+                        //}
+                      } else  //Adhoc Office
+                        if (this.employeeType == 6) {
+                          if (this.employees[i].gender === 'Female') {
+                            this.employees[i].casual = '10';
+                            this.employees[i].medical = '0';
+                            this.employees[i].earned = '0';
+                          }
+                          else {
+                            this.employees[i].casual = '10';
+                            this.employees[i].medical = '0';
+                            this.employees[i].earned = '0';
+                          }
+                        }
+              this.leaves.push({
+                empId: this.employees[i].id,
+                casual: this.employees[i].casual,
+                medical: this.employees[i].medical,
+                earned: this.employees[i].earned,
+                remarks: '',
+                startDate: new Date(this.startDate),
+                endDate: new Date(this.endDate),
+                leaveCategory: this.employeeType,
+              });
+            }
+          }
+        });
+        this.isSaved = false;
+      }
+      else {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Already Saved',
+          text: 'Record already exists for the selected leave category and date.',
+          confirmButtonColor: '#3085d6'
         });
       }
-
     });
   }
-  /*
-    updateLeave(i: number): void {
-      const removeIndex = this.leaves.findIndex(emp => emp.empId === this.employees[i].id);
-      this.leaves.splice(removeIndex, 1);
-      //inserting the modfied object 
-      this.leaves.push({
-        empId: this.employees[i].id,
-        casual: this.employees[i].casual,
-        medical: this.employees[i].medical,
-        earned: this.employees[i].earned,
-        remarks: this.employees[i].remarks,
-        date: new Date(this.durationStart),
-      });
-    }*/
+
   onBlurCasual(event: any, index: number) {
     this.leaves[index].casual = parseInt(event.target.value);
     //this.updateLeave(index);
@@ -195,24 +222,53 @@ export class LeaveMasterComponent implements OnInit {
     this.end = datepipe.transform((currentDate.getFullYear() + 1) + "-" + (currentDate.getMonth() + 1) + "-" + 0, 'yyyy-MM-dd');
     this.endDate = this.end;
   }
+  setLeavePeriod(e: any) {
+    this.isTable = false;
+    this.isSaved = true;
+    console.log('Selected employeeType:', this.employeeType);
+    if (this.employeeType == 3 || this.employeeType == 6) {
+      var currentDate = new Date();
+      const datepipe: DatePipe = new DatePipe('en-US');
+      this.start = datepipe.transform(currentDate.getFullYear() + "-" + (1) + "-" + 1, 'yyyy-MM-dd');
+      this.startDate = this.start;
+
+      // Set endDate to 12 months after the last day of the current month
+      this.end = datepipe.transform((currentDate.getFullYear() + 1) + "-" + (12) + "-" + 31, 'yyyy-MM-dd');
+      this.endDate = this.end;
+    }
+    else {
+      {
+        var currentDate = new Date();
+        const datepipe: DatePipe = new DatePipe('en-US');
+        this.start = datepipe.transform(currentDate.getFullYear() + "-" + (7) + "-" + 1, 'yyyy-MM-dd');
+        this.startDate = this.start;
+
+        // Set endDate to 12 months after the last day of the current month
+        this.end = datepipe.transform((currentDate.getFullYear() + 1) + "-" + (6) + "-" + 30, 'yyyy-MM-dd');
+        this.endDate = this.end;
+      }
+    }
+
+  }
   setEndDate(): void {
     console.log('called');
     const datepipe: DatePipe = new DatePipe('en-US');
     var currentDate = new Date(this.startDate);
-   
     // Set endDate to 12 months after the last day of the current month
     this.end = datepipe.transform((currentDate.getFullYear() + 1) + "-" + (currentDate.getMonth() + 1) + "-" + 0, 'yyyy-MM-dd');
     this.endDate = this.end;
   }
   onSubmit(form: NgForm) {
+
     this.leaveService.postLeave(this.leaves).subscribe((res) => {
-      console.log(res);
+      // console.log(res);
       Swal.fire({
         title: 'Saved!',
         text: 'Record Saved Successfully ',
         icon: 'success',
         confirmButtonText: 'Ok'
       });
+      this.isSaved = true;
     });
   }
 

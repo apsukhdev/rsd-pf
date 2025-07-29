@@ -8,4 +8,5 @@ export interface Leave
     medical:number;
     earned:number;
     remarks:string;
+    leaveCategory:number;
 }

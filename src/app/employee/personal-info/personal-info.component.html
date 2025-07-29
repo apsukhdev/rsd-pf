@@ -30,10 +30,15 @@
                     <label for="dob" class="control-label">Date of Birth</label>
                     <input type="date" class="form-control" name="dob" id="dob" formControlName="dob">
                 </div>
-                <div class="col-md-6 form-group">
+                <div class="col-md-3 form-group">
                     <label for="aadhar" class="control-label">Aadhar No.</label>
                     <input type="text" class="form-control" id="aadhar" formControlName="aadhar" name="aadhar"
                         placeholder="Enter Aadhar No." required="required">
+                </div>
+                 <div class="col-md-3 form-group">
+                    <label for="uan" class="control-label">Universal Account No.</label>
+                    <input type="text" class="form-control" id="uan" formControlName="uan" name="uan"
+                        placeholder="Enter UAN" required="required">
                 </div>
                 <div class="col-md-6 form-group">
                     <label for="cAddress" class="control-label">Correspondence Address</label>
@@ -148,6 +153,7 @@
                     <th>D.O.B.</th>
                     <th>Father Name</th>
                     <th>Aadhaar No.</th>
+                     <th>UAN</th>
                     <th>Corr. Address</th>
                     <!-- <th>Perm. Address</th> -->
                     <th>Category/Sub.</th>
@@ -175,6 +181,7 @@
                     <td>{{emp.dob|date:'dd-MM-yyyy'}}</td>
                     <td>{{emp.fatherName}}</td>
                     <td>{{emp.aadhar}}</td>
+                    <td>{{emp.uan}}</td>
                     <td>{{emp.cAddress}}</td>
                     <td>{{emp.category}}<br />{{emp.subCategory}}</td>
                     <td>{{emp.mobile}}<br />{{emp.phone}}</td>

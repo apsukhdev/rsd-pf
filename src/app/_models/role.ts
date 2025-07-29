@@ -3,4 +3,5 @@
     Admin = 'role_admin',
     Salary = 'role_salary',
     Fee='role_fee',
+    Leave='role_leave',
 }

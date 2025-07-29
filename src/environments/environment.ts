@@ -11,6 +11,7 @@ export const environment = {
   loaderUrl: '/assets/images/loader1.gif',
   picURL: './assets/images/members',
   jsonUrl: '../assets/data/staff-categories.json',
+ 
 };
 
 /*

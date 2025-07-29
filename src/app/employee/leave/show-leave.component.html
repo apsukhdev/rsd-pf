@@ -1,0 +1,81 @@
+<div class="container-fluid">
+    <style type="text/css" media="print">
+    </style>
+    <form #leaveForm="ngForm">
+        <div class="col-sm-12">
+            <div class="panel panel-default">
+                <div class="panel-heading">Leave History</div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            <label for="leaveType" class="control-label">Employee Category</label>
+                            <select class="form-control" id="leaveCategory" name="leaveCategory"
+                                [(ngModel)]="leaveCategory" #leaveCategoryControl="ngModel"
+                                (change)="getEmployees($event)">
+                                <option value="-1" select>Select</option>
+                                <option *ngFor="let lc of leaveCategories" value="{{lc.id}}">
+                                    {{lc.category}}
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-8 form-group">
+                            <label for="month" class="control-label">Employee Name</label>
+                            <select class="form-control" id="empId" name="empId" [(ngModel)]="empId"
+                                #empIdControl="ngModel" (change)="getEmployeeLeaves($event)">
+                                <option value="-1">Select</option>
+                                <option *ngFor="let emp of employees;let i=index" value="{{emp.id}}">
+                                    {{i+1}}. {{emp.empName}}, {{emp.department}} - {{emp.designation}}
+                                </option>
+                            </select>
+                            <div *ngIf="empIdControl.invalid && empIdControl.touched" class="text-danger">
+                                Please select an Employee Name.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row" *ngIf="employeeLeavesAllocated">
+                        <!-- <p><u>Remaining Leaves</u></p> -->
+                        <div *ngFor="let leave of employeeLeavesAllocated">
+                            <div class="col-sm-2"><b>Leave Allotted</b></div>
+                            <p>&nbsp;</p>
+                            <div class="col-sm-2"><b>Casual: </b>{{leave.casual}}</div>
+                            <div class="col-sm-2"><b>Medical: </b>{{leave.medical}}</div>
+                            <div class="col-sm-2"><b>Earned: </b>{{leave.earned}}</div>
+                            <div class="col-sm-2"><b>{{leave.remarks}}</b></div>
+
+                        </div>
+                    </div>
+
+
+                    <div class="row" *ngIf="employeeLeavesTaken" style="padding-left: 30px;">
+                        <p>&nbsp;</p>
+                        <p><u>Leaves Taken</u></p>
+                        <div *ngFor="let lt of employeeLeavesTaken">
+                            <p><b>{{lt.name}}</b>: {{lt.startDate|date:'dd-MM-yy'}} to
+                                {{lt.endDate|date:'dd-MM-yy'}},
+                                <span class="badge info"> {{ lt.durationDays }} {{ lt.durationDays > 1 ? '' : ''
+                                    }}</span> &nbsp;
+                                <a href="{{attachmentURL}}/uploads/{{lt.attachment}}"
+                                    target="_blank">{{lt.attachment}}</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="panel-footer">
+                    <div class="form-group col-sm-3">
+                        <!-- <button type="submit" class="btn btn-default"> Show </button> -->
+                    </div>
+                    <p>&nbsp;</p>
+
+                </div>
+
+            </div>
+        </div>
+    </form>
+
+</div>
+
+
+<!-- {{leaveForm.value|json}} -->

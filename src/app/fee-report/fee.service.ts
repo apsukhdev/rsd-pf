@@ -16,34 +16,33 @@ public getSessions():Observable<any>{
   return this.http.get<any>(this.baseURL+`/session/`);
 }
 
-public getClassesFee(param:any):Observable<any>{
-  var params = param;
+public getClassesFee(params:any):Observable<any>{
+ 
  // console.log(params);
-  return this.http.get<any>(this.baseURL+`/classes-fee/`,{params:param});
+  return this.http.get<any>(this.baseURL+`/classes-fee/`,{params});
   //return this.http.put(this.baseURL + `/classes-fee/`, classId).pipe(catchError(this.handleError));;
 }
-public getClassesFeeAccountWise(param:any):Observable<any>{
-  var params = param;
- // console.log(params);
-  return this.http.get<any>(this.baseURL+`/classes-fee-account-wise/`,{params:param});
+public getClassesFeeAccountWise(params: any): Observable<any> {
+  return this.http.get<any>(`${this.baseURL}/classes-fee-account-wise/`, { params });
 }
-public getClassesFeeHeadWise(param:any):Observable<any>{
-  var params = param;
+
+public getClassesFeeHeadWise(params:any):Observable<any>{
+ 
  // console.log(params);
-  return this.http.get<any>(this.baseURL+`/classes-fee-head-wise/`,{params:param});
+   return this.http.get<any>(`${this.baseURL}/classes-fee-head-wise/`,{ params });
   //return this.http.put(this.baseURL + `/classes-fee/`, classId).pipe(catchError(this.handleError));;
 }
 //added on 10-08-2024
-public getClassCategoryHeadWiseFee(param:any):Observable<any>{
-  var params = param;
+public getClassCategoryHeadWiseFee(params:any):Observable<any>{
+  
  // console.log(params);
-  return this.http.get<any>(this.baseURL+`/classes-fee-class-category-head-wise/`,{params:param});
+  return this.http.get<any>(this.baseURL+`/classes-fee-class-category-head-wise/`,{params});
   //return this.http.put(this.baseURL + `/classes-fee/`, classId).pipe(catchError(this.handleError));;
 }
-public getSessionName(param:any):Observable<any>{
-  var params = param;
+public getSessionName(params:any):Observable<any>{
+  
  // console.log(params);
-  return this.http.get<any>(this.baseURL+`/session-name/`,{params:param});
+  return this.http.get<any>(this.baseURL+`/session-name/`,{params});
   //return this.http.put(this.baseURL + `/classes-fee/`, classId).pipe(catchError(this.handleError));;
 }
 

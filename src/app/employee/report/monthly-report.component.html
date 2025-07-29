@@ -23,23 +23,53 @@
                         </option>
                     </select>
                 </div>
-                <div class="col-md-2 form-group">
-                    <label for="chequeNo" class="control-label">Cheque No</label>
+                <div class="col-md-3 form-group">
+                    <label for="chequeNo" class="control-label">Cheque No.</label>
                     <input type="text" class="form-control" name="chequeNo" id="chequeNo" #chequeNoControl="ngModel"
-                        [(ngModel)]="chequeNo" onchange="clear()">
+                        [(ngModel)]="chequeNo" onchange="clear()" placeholder="Enter Cheque No.">
                 </div>
-                <div class="col-md-2 form-group">
+                <div class="col-md-3 form-group">
                     <label for="dated" class="control-label">Select Date</label>
-                    <input type="text" class="form-control" name="chequeDate" id="chequeDate"
-                        #chequeDateControl="ngModel" [(ngModel)]="chequeDate" bsDatepicker [bsConfig]="datePickerConfig"
-                        placement="bottom" onchange="clear()">
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="chequeDate" id="chequeDate" #dp="bsDatepicker"
+                            #chequeDateControl="ngModel" [(ngModel)]="chequeDate" bsDatepicker
+                            [bsConfig]="datePickerConfig" placement="bottom" onchange="clear()" />
+                        <span class="input-group-addon" (click)="dp.show()">
+                            <i class="glyphicon glyphicon-calendar"></i>
+                        </span>
+                    </div>
                 </div>
-                <div class="col-md-2 form-group">
+                <!-- <div class="col-md-1 form-group">
                     <label for="year" class="control-label">&nbsp;</label>
-                    <button type="button" (click)="getReport()" class="form-control btn-info">Generate</button>
+                    <button type="button" (click)="getReport()" class="form-control btn-info">Get Report</button>
                 </div>
-
+                <div class="col-md-1 form-group">
+                    <label for="year" class="control-label">&nbsp;</label>
+                    <button type="button" (click)="getReport()" class="form-control btn-info"><span class="glyphicon glyphicon-save"></span>Save</button>
+                </div> -->
             </div>
+            <div class="panel-footer">
+                <div class="row">
+                    <div class="form-group col-sm-3" style="margin-left: 15px;">
+                        <button type="button" (click)="getReport()" class="btn btn-info">
+                            <span class="glyphicon glyphicon-search"></span> Preview Report
+                        </button>
+                    </div>
+
+                    <!-- <div class="form-group col-sm-3">
+                        <button type="button" (click)="getReport()" class="btn btn-primary">
+                            <span class="glyphicon glyphicon-save"></span> Save and Export
+                        </button>
+                    </div> -->
+
+                    <div class="form-group col-sm-3">
+                        <button type="button" (click)="generateECR()" class="btn btn-danger">
+                            <span class="glyphicon glyphicon-save"></span> Generate ECR
+                        </button>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </form>
     <!-- {{monthlyReportForm.value|json}} -->
@@ -67,6 +97,7 @@
                         S.No.</th>
                     <th style="text-align: center;padding-left: 5px;padding-right: 5px;">Name of Employee</th>
                     <th style="text-align: center;padding-left: 5px;padding-right: 5px;">Designation</th>
+                    <th style="text-align: center;padding-left: 5px;padding-right: 5px;">UAN</th>
                     <th style="text-align: center;padding-left: 5px;padding-right: 5px;">Basic Pay </th>
                     <th style="text-align: center;padding-left: 5px;padding-right: 5px;"> Dearness<br /> Allowance </th>
                     <th style="text-align: center;padding-left: 5px;padding-right: 5px;"> Gross Pay </th>
@@ -85,6 +116,7 @@
                     <td style="text-align:center;padding-right:5px">{{i+1}}</td>
                     <td style="text-align: left;padding-left: 5px;">{{pf.empName}}</td>
                     <td style="text-align: left;padding-left: 5px;padding-right: 5px;">{{pf.designation}} </td>
+                    <td style="text-align: left;padding-left: 5px;padding-right: 5px;">{{pf.uan}} </td>
                     <td style="text-align: right;padding-right: 5px;">{{pf.basicPay}} </td>
                     <td style="text-align: right;padding-right: 5px;">{{pf.da}} </td>
                     <td style="text-align: right;padding-right: 5px;">{{pf.grossPay}} </td>
@@ -97,7 +129,7 @@
             </tbody>
 
             <tr>
-                <th colspan="3" style="text-align: right;padding-right: 5px;">Total</th>
+                <th colspan="4" style="text-align: right;padding-right: 5px;">Total</th>
                 <th style="text-align: right;padding-right: 5px;">{{basicPayTotal}}</th>
                 <th style="text-align: right;padding-right: 5px;">{{daTotal}}</th>
                 <th style="text-align: right;padding-right: 5px;">{{grossPayTotal}}</th>
@@ -163,7 +195,18 @@
 
     </div>
     <div class="container">
-        <button [useExistingCss]="true" printSectionId="print-section" ngxPrint class="btn btn-tool-bar"
-            style="float:right"><span class="glyphicon glyphicon-print"></span></button>
+        <div class="row">
+            <div class="col-sm-11">&nbsp;</div>
+            <!-- <div class="col-sm-1">
+                <button class="btn btn-tool-bar" title="Lock Report"><span
+                        class="glyphicon glyphicon-lock"></span></button>
+            </div> -->
+            <div class="col-sm-1">
+                <button [useExistingCss]="true" title="Print Report" printSectionId="print-section" ngxPrint
+                    class="btn btn-tool-bar">
+                    <span class="glyphicon glyphicon-print"></span>
+                </button>
+            </div>
+        </div>
     </div>
 </div>

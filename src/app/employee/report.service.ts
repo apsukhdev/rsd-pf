@@ -23,10 +23,7 @@ export class ReportService {
   getMonthlyReport(): Observable<any> {
     var params = {
       'pfMonth': this.pfMonth,
-      /*'salaryHead': this.salaryHead,
-      'pfType': this.pfType,*/
       'reportType':this.reportType
-
     }
     return this.http.get(this.baseURL+ '/report', { params: params });
   }
@@ -49,5 +46,8 @@ export class ReportService {
       'reportType':this.reportType,
     }
     return this.http.get(this.baseURL+'/pfannuallyconsolidated/', { params: params });
+  }
+ getECR(pfMonth: String, _id: string): Observable<any> {
+    return this.http.get<any>(this.baseURL + `/pf/ecr/${pfMonth}/${_id}`);
   }
 }

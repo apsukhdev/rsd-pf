@@ -96,6 +96,7 @@ export class PersonalInfoComponent implements OnInit, OnDestroy {
     reportType: ['0'],
     leaveCategory:['0'], //added on 15-04-24
     gender:['Male'],
+    uan:['']//Universal Account Number added on 21-07-2025
   }
   );
   get f() { return this.empForm.controls; }
@@ -215,6 +216,7 @@ export class PersonalInfoComponent implements OnInit, OnDestroy {
       reportType: emp.reportType,
       leaveCategory:emp.leaveCategory,
       gender:emp.gender,
+      uan:emp.uan,
       
     })
     const datepipe: DatePipe = new DatePipe('en-US');

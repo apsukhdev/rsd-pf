@@ -34,13 +34,14 @@ export class PfComponent implements OnInit {
   totalPF: number = 0;
   totalEPS: number = 0;
   isGenerated: boolean = false;
+  isBasicLoaded: boolean = false;//this wil lmaintain the state when to call basic load
   readonly retirementAge = 60;
   showLoadingIndicator: boolean = false;
   loaderURL: string = '';
   recordFound: number = -1;
   monthPickerConfig?: Partial<BsDatepickerConfig>;
   staffCategories: { value: number, label: string }[] = [];
-  constructor(private basicService: BasicService, private pfService: PfService, private staffCategoryService: StaffCategoryService) {
+  constructor(private basicService: BasicService, private pfService: PfService, private staffCategoryService: StaffCategoryService, private reportService: ReportService) {
     this.monthPickerConfig = {
       containerClass: 'theme-dark-blue',
       minMode: 'month',
@@ -60,14 +61,59 @@ export class PfComponent implements OnInit {
   }
   refreshList() {
   }
-  generatePF(): void {
+  async isGeneratedPF(): Promise<number> {
+    // to check wheather already saved records or not
     const datepipe: DatePipe = new DatePipe('en-US');
     var pfm = new Date(this.pfMonth);
     var firstDay = new Date(pfm.getFullYear(), pfm.getMonth(), 1);
-    const startMonth = datepipe.transform(firstDay, 'yyyy-MM-dd');
+    const startMonth = datepipe.transform(firstDay, 'yyyy-MM-dd')!;
+
+    /*this.pfService.getPFStatus(startMonth,this.reportType).subscribe((res:any)=>{
+     console.log(res);
+    
+    });*/
+    const status = await this.pfService.getPFStatus(startMonth, this.reportType);
+    
+    if (status === true) {
+      Swal.fire({
+        title: 'PF data already exists for this month.',
+        text: 'Do you want to reload it?',
+        icon: 'warning',
+        showConfirmButton: true,
+        showDenyButton: true,
+        showCancelButton: true,
+        confirmButtonText: 'Yes',
+        denyButtonText: 'No',
+        cancelButtonText: 'Cancel'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          //load the saved pf data in basic
+          this.pfService.getPFSaved(startMonth, this.reportType).subscribe(res => {
+            this.basic = res;
+            this.generatePF(startMonth, true);//true means basic is filled
+          });
+        } else if (result.isDenied) {
+          // User clicked No
+          this.generatePF(startMonth, false);
+        } else if (result.isDismissed) {
+          // User clicked Cancel or clicked outside
+          Swal.fire('Cancelled by user.', '', 'info');
+        }
+      });
+    } else {
+      this.generatePF(startMonth,false);
+    }
+
+    return 0;
+  }
+
+//isBasic-true, means basic is filledany
+  generatePF(startMonth: string, isBasic: boolean): void {
+
     this.basicService.getBasicListWithEName(startMonth + '', this.reportType).subscribe((res: any) => {
-      // this.basicService.basic = res as any[];
-      this.basic = res;
+      if (!isBasic) {
+        this.basic = res;
+      }
       this.title = "Create Basic for..";
       this.button = "Save";
       this.recordFound = res.length;
@@ -114,7 +160,7 @@ export class PfComponent implements OnInit {
           this.basic[i].share2 = Math.round(this.basic[i].basicPay * this.basic[i].epf / 100 - this.basic[i].eps);
 
           this.basic[i].eps = this.basic[i].share1 - this.basic[i].share2;
-         
+
           if (this.basic[i].share1 > 1800) {
             this.basic[i].share1 = 1800;
             this.basic[i].share2 = 550;
@@ -148,7 +194,8 @@ export class PfComponent implements OnInit {
           reportType: this.reportType
         });
       }
-    })
+    });
+
   }
   //called when there is any update in basic 
   generatePF1(i: number): void {
@@ -166,7 +213,7 @@ export class PfComponent implements OnInit {
       this.basic[i].share2 = Math.round((this.basic[i].basicPay + (this.basic[i].basicPay * this.basic[i].da / 100)) * this.basic[i].epf / 100 - this.basic[i].eps);
       */
       // now onwards 12% only on basic pay
-     
+
       this.basic[i].share1 = Math.round(this.basic[i].basicPay * this.basic[i].epf / 100);
       this.basic[i].share2 = Math.round(this.basic[i].basicPay * this.basic[i].epf / 100 - this.basic[i].eps);
       //console.log(this.basic[i].share1, ', ', this.basic[i].share2)

@@ -15,8 +15,8 @@ export class FeeReportComponent implements OnInit {
   classes: any;
   sessions: any;
   report: any;
-  selectedClassIds:string[]=[];
-  selectedClassNames:string[]=[];
+  selectedClassIds: string[] = [];
+  selectedClassNames: string[] = [];
   selectedSessionName?: string;
   totalAmountReceived: number = 0;
   userId?: string;
@@ -24,19 +24,19 @@ export class FeeReportComponent implements OnInit {
   isTotal: boolean = false;
   isAccountWise: boolean = false;
   isHeadWise: boolean = false;
-  isClassCategoryHeadWise=false;
+  isClassCategoryHeadWise = false;
   headsAmount: any;
   transposed: any;
   total: number = 0;
-  managementTotal:number=0;
-  ugTotal:number=0;
-  pgTotal:number=0;
+  managementTotal: number = 0;
+  ugTotal: number = 0;
+  pgTotal: number = 0;
   feeForm: FormGroup;
   schemeHead?: string;
   showLoadingIndicator: boolean = false;
   isGenerated: boolean = false;
   loaderUrl: string;
-  isReadOnly:boolean=false;
+  isReadOnly: boolean = false;
   constructor(private feeService: FeeService, private fb: FormBuilder) {
     this.loaderUrl = environment.loaderUrl;
     this.feeForm = this.fb.group({
@@ -49,7 +49,8 @@ export class FeeReportComponent implements OnInit {
       endDate: [],
       selectAll: [false],
       category: ['-1'],
-      dateType:['tdate'],//setting default
+      paymentMode: ['-1'],
+      dateType: ['tdate'],//setting default
     });
     var dt = new Date();
     this.datePickerConfig = Object.assign({},
@@ -117,7 +118,7 @@ export class FeeReportComponent implements OnInit {
   }
   onSubmit(): void {
     this.setBooleans();
-    
+
     this.showLoadingIndicator = true;
     this.feeService.getClassesFee(this.feeForm.value).subscribe((res: any) => {
       if (res.length > 0)
@@ -131,38 +132,48 @@ export class FeeReportComponent implements OnInit {
   getAccountWiseFee(): void {
     this.setBooleans();
     this.showLoadingIndicator = true;
-    
-    console.log(this.feeForm.value)
-    this.feeService.getClassesFeeAccountWise(this.feeForm.value).subscribe((res: any) => {
-      if (res.length > 0)
-       // console.log('response :', res)
-        this.isTotal = false;
-      this.isHeadWise = false;
-      this.isAccountWise = true;
-      this.headsAmount = res;
-      this.transposeArray();
-      // console.log('transpose :',this.transposed);
-      //this.headsAmount = res;
-      this.getTotal();
-      this.showLoadingIndicator = false;
+
+    const feeFormValue = this.feeForm.value;
+    //console.log(feeFormValue);
+
+    this.feeService.getClassesFeeAccountWise(feeFormValue).subscribe({
+      next: (res: any) => {
+        this.showLoadingIndicator = false;
+        console.log(res)
+        if (Array.isArray(res) && res.length > 0) {
+          this.isTotal = false;
+          this.isHeadWise = false;
+          this.isAccountWise = true;
+
+          this.headsAmount = res;
+          this.transposeArray();
+          this.getTotal();
+        }
+      },
+      error: (err) => {
+        this.showLoadingIndicator = false;
+        console.error('Error fetching fee data:', err);
+        alert('Error fetching fee data:' + err);
+      }
     });
   }
+
   getHeadWiseFee(): void {
     this.setBooleans();
     this.showLoadingIndicator = true;
     this.feeService.getClassesFeeHeadWise(this.feeForm.value).subscribe((res: any) => {
-      if (res.length > 0) 
+      if (res.length > 0)
         console.log('response :', res)
-        this.isHeadWise = true;
-        this.isAccountWise = false;
-        this.isTotal = false;
-        this.headsAmount = res;
-        //this.transposed = this.transposeArray(res);
-        this.transposeArray();
-        //console.log('transpose :', this.transposed);
-        this.getTotal();
-        this.showLoadingIndicator = false;
-      
+      this.isHeadWise = true;
+      this.isAccountWise = false;
+      this.isTotal = false;
+      this.headsAmount = res;
+      //this.transposed = this.transposeArray(res);
+      this.transposeArray();
+      //console.log('transpose :', this.transposed);
+      this.getTotal();
+      this.showLoadingIndicator = false;
+
 
 
     });
@@ -179,22 +190,22 @@ export class FeeReportComponent implements OnInit {
 
   getClassCategoryHeadWiseFee(): void {
     this.setBooleans();
-   
+
     this.showLoadingIndicator = true;
     this.feeService.getClassCategoryHeadWiseFee(this.feeForm.value).subscribe((res: any) => {
-      if (res.length > 0) 
-       // console.log('response :', res)
-      //  this.isHeadWise = true;
+      if (res.length > 0)
+        // console.log('response :', res)
+        //  this.isHeadWise = true;
         //this.isAccountWise = false;
-        this.isClassCategoryHeadWise=true;
-        this.isTotal = false;
-        this.headsAmount = res;
-       // this.transposed = this.transposeArray(res);
+        this.isClassCategoryHeadWise = true;
+      this.isTotal = false;
+      this.headsAmount = res;
+      // this.transposed = this.transposeArray(res);
       // this.transposeArray();
-       // console.log('transpose :', this.transposed);
-       this.getTotalUgPgManagement();
-        this.showLoadingIndicator = false;
-      
+      // console.log('transpose :', this.transposed);
+      this.getTotalUgPgManagement();
+      this.showLoadingIndicator = false;
+
 
 
     });
@@ -223,20 +234,19 @@ export class FeeReportComponent implements OnInit {
     });
     this.getSelectedClassIds();
   }
-  selectCheckBoxes(event:Event) {
+  selectCheckBoxes(event: Event) {
     const selectedValue = (event.target as HTMLSelectElement).value;
-    if(selectedValue!=="-1")
-    {
-      this.isReadOnly=true;
-    }else{
-      this.isReadOnly=false;
+    if (selectedValue !== "-1") {
+      this.isReadOnly = true;
+    } else {
+      this.isReadOnly = false;
     }
     const comboCategory = this.feeForm.get('category')?.value;
     const checkboxesArray = this.feeForm.get('classIds') as FormArray;
     //deselecting all checkboxes
     checkboxesArray.controls.forEach(checkbox => {
       checkbox.get('isChecked')?.setValue(false);
-      
+
     });
     if (comboCategory === 'ug') {
       this.schemeHead = "All Under Graduate"
@@ -245,7 +255,7 @@ export class FeeReportComponent implements OnInit {
         if (category === 'ug') {
           checkbox.get('isChecked')?.setValue(true);
         }
-        
+
       });
     }
 
@@ -301,16 +311,16 @@ export class FeeReportComponent implements OnInit {
       this.selectedClassNames.splice(0)
     }
 
-   // this.feeForm.get('classIds')
+    // this.feeForm.get('classIds')
     this.getSelectedClassIds();
-   
+
   }
-  disableClassCheckBoxSelection(){
+  disableClassCheckBoxSelection() {
     const classIdsArray = this.feeForm.get('classIds') as FormArray;
     classIdsArray.controls.forEach(control => control.disable());
   }
   setBooleans() {
-    this.isAccountWise = this.isHeadWise =this.isClassCategoryHeadWise= false;
+    this.isAccountWise = this.isHeadWise = this.isClassCategoryHeadWise = false;
     //this.getSelectedClassIds();
   }
 
@@ -334,11 +344,11 @@ export class FeeReportComponent implements OnInit {
     this.feeForm.addControl('selectedClassIds', selectedClassIdsArray);
 
     //console.log('selected class ids ',this.feeForm.get('selectedClassIds')?.value.length);
-    
+
 
   }
-  onCheckChange(classId: string, className:string, event: Event) {
-   // console.log(className);
+  onCheckChange(classId: string, className: string, event: Event) {
+    // console.log(className);
     const isChecked = (event.target as HTMLInputElement).checked;
     if (isChecked) {
       // Add classId and className if checkbox is checked
@@ -351,14 +361,14 @@ export class FeeReportComponent implements OnInit {
         this.selectedClassIds.splice(index, 1);
       }
       const index1 = this.selectedClassNames.indexOf(className);
-      if (index1> -1) {
-        this.selectedClassNames.splice(index1,1);
+      if (index1 > -1) {
+        this.selectedClassNames.splice(index1, 1);
       }
     }
     //console.log('Selected Class IDs:', this.selectedClassIds);
     this.getSelectedClassIds();
     //console.log(this.selectedClassNames)
-    this.schemeHead=this.selectedClassNames.toString();
+    this.schemeHead = this.selectedClassNames.toString();
   }
   getTotal() {
     this.total = 0;
@@ -368,9 +378,9 @@ export class FeeReportComponent implements OnInit {
   }
   getTotalUgPgManagement() {
     this.total = 0;
-    this.managementTotal=0;
-    this.ugTotal=0;
-    this.pgTotal=0;
+    this.managementTotal = 0;
+    this.ugTotal = 0;
+    this.pgTotal = 0;
     for (var i = 0; i < this.headsAmount.length; i++) {
       this.total += parseFloat(this.headsAmount[i].amount);
       this.managementTotal += parseFloat(this.headsAmount[i].management);
@@ -393,6 +403,8 @@ export class FeeReportComponent implements OnInit {
         return 'Rakesh Kumar';
       case UserIds.JaswantHanda:
         return 'Jaswant Handa';
+      case UserIds.Dhansham:
+        return 'Dhansham';
       case UserIds.All:
         return 'All';
       default:
@@ -403,9 +415,16 @@ export class FeeReportComponent implements OnInit {
     const sessionId = this.feeForm.get('sessionId')?.value;
     if (sessionId === '-1')
       return 'All'
-    else
-    {
-      return this.selectedSessionName==undefined?'%':this.selectedSessionName;
+    else {
+      return this.selectedSessionName == undefined ? '%' : this.selectedSessionName;
+    }
+  }
+  getPaymentModeDisplayName(): string {
+    const paymentMode = this.feeForm.get('paymentMode')?.value;
+    if (paymentMode === '-1')
+      return 'All'
+    else {
+      return paymentMode;
     }
   }
 }

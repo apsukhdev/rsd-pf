@@ -1,0 +1,38 @@
+.rotate {
+    writing-mode: vertical-rl; /* Makes text vertical */
+    transform: rotate(180deg); /* Rotates the text 180 degrees */
+    text-align: left; /* Horizontally centers the text */
+    vertical-align: middle; /* Vertically centers the text in the cell */
+    white-space: nowrap; /* Prevents text wrapping */
+    height: 100px; /* Adjust based on table header height */
+    padding-left:-10px;
+     }
+  td{
+    min-width: 30px;
+  }
+
+  .heading-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* Push items to edges */
+    text-align: center;
+    margin: 0;
+    padding: 0;
+  }
+  
+  .left-aligned {
+    flex: 1; /* Pushes it to the left */
+    text-align: left;
+  }
+  
+  .center-aligned {
+    flex: 2; /* Centers it relative to available space */
+    text-align: center;
+    font-weight: bold;
+    font-size: 1.5em; /* Adjust size for emphasis */
+  }
+  .right-aligned {
+    flex: 1; /* Takes equal space on the right */
+    text-align: right;
+  }
+

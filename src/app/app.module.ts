@@ -33,6 +33,9 @@ import { AttachmentComponent } from './employee/leave/attachment.component';
 import { SummaryAdjustmentComponent } from './summary/adjustment/summary-adjustment.component';
 
 import { GetSummaryComponent } from './summary/get-summary/get-summary.component';
+import { ShowLeaveComponent } from './employee/leave/show-leave.component';
+
+import { HashLocationStrategy, LocationStrategy } from '@angular/common';
 
 //import { DataTablesModule } from "angular-datatables";
 
@@ -56,7 +59,8 @@ import { GetSummaryComponent } from './summary/get-summary/get-summary.component
     GrantLeaveComponent,
     AttachmentComponent,
     SummaryAdjustmentComponent,
-    GetSummaryComponent
+    GetSummaryComponent,
+    ShowLeaveComponent
 
 
 
@@ -77,6 +81,7 @@ import { GetSummaryComponent } from './summary/get-summary/get-summary.component
   providers: [
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
+    { provide: LocationStrategy, useClass: HashLocationStrategy }
 
     // provider used to create fake backend
    // fakeBackendProvider

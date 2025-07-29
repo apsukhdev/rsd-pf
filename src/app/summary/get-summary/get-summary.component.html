@@ -1,0 +1,224 @@
+<div class="container">
+    <form [formGroup]="summaryForm">
+        <div class="panel panel-primary">
+            <div class="panel-heading">Get Summary By Date</div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-sm-2 md-2 form-group">
+                        <label for="tdate" class="control-label">Select Date</label>
+                        <input class="form-control" type="date" formControlName="tdate" />
+                    </div>
+                    <div class="col-sm-2 md-2 form-group">
+                        <label for="button" class="control-label">&nbsp;</label>
+                        <button class="form-control" type="button" (click)="getDayBook()">Get Day Book</button>
+                    </div>
+                    <div class="col-sm-2 md-2 form-group">
+                        <label for="button" class="control-label">&nbsp;</label>
+                        <button class="form-control" type="button" (click)="getSummary()">Get Summary</button>
+                    </div>
+                    <div class="col-sm-3 md-2 form-group">
+                        <label for="button" class="control-label">&nbsp;</label>
+                        <button class="form-control btn-warning" type="button" (click)="getDayBookAdjustment()">Get Day Book Adjustment</button>
+                    </div>
+                    <div class="col-sm-3 md-2 form-group">
+                        <label for="button" class="control-label">&nbsp;</label>
+                        <button class="form-control btn-warning" type="button" (click)="getSummaryAdjustment()">Get Summary Adjustment</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+    <div *ngIf="showLoadingIndicator">
+        <img src="{{loaderUrl}}" width="400px">
+    </div>
+</div>
+<div class="container-fluid" id="print-section">
+    <!-- Day Book-->
+    <p class="heading-container" *ngIf="isDayBook" >
+        <span class="left-aligned">Date: {{ printDate | date: "dd-MM-yyyy" }}</span>
+        <span class="center-aligned">{{ printHeading }}</span>
+        <span class="right-aligned">.</span>
+      </p>
+      
+    <table *ngIf="isDayBook" class="table table-hover display table-bordered">
+        <thead>
+            <tr>
+                <th rowspan="2">#</th>
+                <th class="text-center" *ngFor="let head of dayBookHeading">{{ head }}</th>
+            </tr>
+            <tr>
+                <td class="text-center" *ngFor="let head of dayBookHeading;let i =index"><i>{{ i+1 }}</i></td>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let db of dayBook;let i=index">
+                <td>{{i+1}}</td>
+                <td>{{db.ReceiptNo}}</td>
+                <td>{{db.RollNo }}{{db.RollNo1 ? '/' + db.RollNo1 : '' }}</td>
+                <td class="text-right">{{db.Amount| number: '1.0'}}</td>
+                <td class="text-right">{{db.GrantInAid|number: '1.0'}}</td>
+                <td class="text-right">{{db.PUCharges|number: '1.0'}}</td>
+                <td class="text-right">{{db.AmalgamatedFund|number: '1.0'}}</td>
+                <td class="text-right">{{db.RBF|number: '1.0'}}</td>
+                <td class="text-right">{{db.UGC|number: '1.0'}}</td>
+                <td class="text-right">{{db.UGSelf|number: '1.0'}}</td>
+                <td class="text-right">{{db.PGSelf|number: '1.0'}}</td>
+                <td class="text-right">{{db.CollegeAccount|number: '1.0'}}</td>
+                <td class="text-right">{{db.Total|number: '1.0'}}</td>
+            </tr>
+        </tbody>
+       
+            <tr>
+                <th colspan="3" class="text-right">Totals</th>
+                <th class="text-right"> {{ total['Amount'] | number: '1.0' }}</th>
+                <th class="text-right">{{total['GrantInAid'] | number: '1.0'}}</th>
+                <th class="text-right">{{total['PUCharges']| number: '1.0'}}</th>
+                <th class="text-right">{{total['AmalgamatedFund']| number: '1.0'}}</th>
+                <th class="text-right">{{total['RBF']| number: '1.0'}}</th>
+                <th class="text-right">{{total['UGC']| number: '1.0'}}</th>
+                <th class="text-right">{{total['UGSelf']| number: '1.0'}}</th>
+                <th class="text-right">{{total['PGSelf']| number: '1.0'}}</th>
+                <th class="text-right">{{total['CollegeAccount']| number: '1.0'}}</th>
+                <th class="text-right">{{total['Total']| number: '1.0'}}</th>
+            </tr>
+            
+    </table>
+    <!-- Summary -->
+    <p class="heading-container" *ngIf="isSummary" >
+        <span class="left-aligned">Date: {{ printDate | date: "dd-MM-yyyy" }}</span>
+        <span class="center-aligned">{{ printHeading }}</span>
+        <span class="right-aligned">.</span>
+      </p>
+    <table *ngIf="isSummary" class="table table-hover display table-bordered">
+        <thead>
+            <tr>
+                <th rowspan="2">#</th>
+                <th class="rotate" *ngFor="let head of summaryHeading">{{ head }}</th>
+            </tr>
+            <tr>
+                <td class="text-center" *ngFor="let head of summaryHeading;let i =index"><i>{{ i+1 }}</i></td>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let sm of summary;let i=index">
+                <td>{{i+1}}</td>
+                <td>{{sm.ReceiptNo}}</td>
+                <td>{{ sm.RollNo }}{{ sm.RollNo1 ? '/' + sm.RollNo1 : '' }}</td>
+                <td class="text-right">{{sm.Amount| number: '1.0'}}</td>
+                <td class="text-right">{{sm.AdmissionFee| number: '1.0'}}</td>
+                <td class="text-right">{{sm.TuitionFee| number: '1.0'}}</td>
+                <td class="text-right">{{sm.LatePaymentFine| number: '1.0'}}</td>
+                <td class="text-right">{{sm.LateAdmissionFee| number: '1.0'}}</td>
+                <td class="text-right">{{sm.ReAdmissionFee| number: '1.0'}}</td>
+                <td class="text-right">{{sm.Fine| number: '1.0'}}</td>
+                <td class="text-right">{{sm.RegFee| number: '1.0'}}</td>
+                <td class="text-right">{{sm.EnrollmentFee| number: '1.0'}}</td>
+                <td class="text-right">{{sm.ContiFee| number: '1.0'}}</td>
+                <td class="text-right">{{sm.UniCharges| number: '1.0'}}</td> <!---->
+                <td class="text-right">{{sm.VCApprovalLateAdmissionFee| number: '1.0'}}</td><!---->
+                <td class="text-right">{{sm.MigrationFee| number: '1.0'}}</td>
+                <td class="text-right">{{sm.PracticalCentreCharges| number: '1.0'}}</td>
+                <td class="text-right">{{sm.ExamCharges| number: '1.0'}}</td>
+                <td class="text-right">{{sm.EnvExam| number: '1.0'}}</td>
+                <td class="text-right">{{sm.PupinCharges| number: '1.0'}}</td>
+                <td class="text-right">{{sm.DilapidationOnTextBook| number: '1.0'}}</td>
+                <td class="text-right">{{sm.PracticalExamFee| number: '1.0'}}</td>
+                <td class="text-right">{{sm.AddOnCourseExamFee| number: '1.0'}}</td>
+                <td class="text-right">{{sm.FlagChargesDefence| number: '1.0'}}</td>
+                <td class="text-right">{{sm.UGC| number: '1.0'}}</td>
+                <td class="text-right">{{sm.StudentInsurance| number: '1.0'}}</td>
+                <td class="text-right">{{sm.GymCharges| number: '1.0'}}</td>
+                <td class="text-right">{{sm.HouseExam| number: '1.0'}}</td>
+                <td class="text-right">{{sm.CollegeSecurity| number: '1.0'}}</td>
+                <td class="text-right">{{sm.AmalgaFundCharges| number: '1.0'}}</td>
+                <td class="text-right">{{sm.NCCFund| number: '1.0'}}</td>
+                <td class="text-right">{{sm.RetirementBenefitFunds| number: '1.0'}}</td>
+                <td class="text-right">{{sm.InternetDigiLibraryCharges| number: '1.0'}}</td>
+                <td class="text-right">{{sm.ElectricityCharges| number: '1.0'}}</td>
+                <td class="text-right">{{sm.ICardCharges| number: '1.0'}}</td>
+                <td class="text-right">{{sm.NSSFee| number: '1.0'}}</td>
+                <td class="text-right">{{sm.LabChargesScienceBreakage| number: '1.0'}}</td>
+                <td class="text-right">{{sm.StudentAidFund| number: '1.0'}}</td>
+                <td class="text-right">{{sm.HostelCharges| number: '1.0'}}</td>
+                <td class="text-right">{{sm.StudentScholarshipFund| number: '1.0'}}</td>
+                <td class="text-right">{{sm.TextBookSecurity| number: '1.0'}}</td>
+                <td class="text-right">{{sm.HonoursFund| number: '1.0'}}</td>
+                <td class="text-right">{{sm.ComputerGenICS| number: '1.0'}}</td>
+                <td class="text-right">{{sm.CSC| number: '1.0'}}</td>
+                <td class="text-right">{{sm.InformationTechnology| number: '1.0'}}</td>
+                <td class="text-right">{{sm.ComputerAp| number: '1.0'}}</td>
+                <td class="text-right">{{sm.SummerTrainingCampTrainingCharges| number: '1.0'}}</td>
+                <td class="text-right">{{sm.CollegeYearlyCharges| number: '1.0'}}</td>
+                <td class="text-right">{{sm.CollegeRunningAndMaintCharges| number: '1.0'}}</td>
+                <td class="text-right">{{sm.AddOnCourse| number: '1.0'}}</td>
+                <td class="text-right">{{sm.ParkingCharges| number: '1.0'}}</td>
+                <td class="text-right">{{sm.EnvironmentEducation| number: '1.0'}}</td>
+                <td class="text-right">{{sm.BreakageCharges| number: '1.0'}}</td>
+                <td class="text-right">{{sm.Misc| number: '1.0'}}</td>
+                <td class="text-right">{{sm.Total| number: '1.0'}}</td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="3">Totals</th>
+                <th class="text-right">{{total['Amount']}}</th>
+                <th class="text-right">{{total['AdmissionFee']}}</th>
+                <th class="text-right">{{total['TuitionFee']}}</th>
+                <th class="text-right">{{total['LatePaymentFine']}}</th>
+                <th class="text-right">{{total['LateAdmissionFee']}}</th>
+                <th class="text-right">{{total['ReAdmissionFee']}}</th>
+                <th class="text-right">{{total['Fine']}}</th>
+                <th class="text-right">{{total['RegFee']}}</th>
+                <th class="text-right">{{total['EnrollmentFee']}}</th>
+                <th class="text-right">{{total['ContiFee']}}</th>
+                <th class="text-right">{{total['UniCharges']}}</th> <!---->
+                <th class="text-right">{{total['VCApprovalLateAdmissionFee']}}</th><!---->
+                <th class="text-right">{{total['MigrationFee']}}</th>
+                <th class="text-right">{{total['PracticalCentreCharges']}}</th>
+                <th class="text-right">{{total['ExamCharges']}}</th>
+                <th class="text-right">{{total['EnvExam']}}</th>
+                <th class="text-right">{{total['PupinCharges']}}</th>
+                <th class="text-right">{{total['DilapidationOnTextBook']}}</th>
+                <th class="text-right">{{total['PracticalExamFee']}}</th>
+                <th class="text-right">{{total['AddOnCourseExamFee']}}</th>
+                <th class="text-right">{{total['FlagChargesDefence']}}</th>
+                <th class="text-right">{{total['UGC']}}</th>
+                <th class="text-right">{{total['StudentInsurance']}}</th>
+                <th class="text-right">{{total['GymCharges']}}</th>
+                <th class="text-right">{{total['HouseExam']}}</th>
+                <th class="text-right">{{total['CollegeSecurity']}}</th>
+                <th class="text-right">{{total['AmalgaFundCharges']}}</th>
+                <th class="text-right">{{total['NCCFund']}}</th>
+                <th class="text-right">{{total['RetirementBenefitFunds']}}</th>
+                <th class="text-right">{{total['InternetDigiLibraryCharges']}}</th>
+                <th class="text-right">{{total['ElectricityCharges']}}</th>
+                <th class="text-right">{{total['ICardCharges']}}</th>
+                <th class="text-right">{{total['NSSFee']}}</th>
+                <th class="text-right">{{total['LabChargesScienceBreakage']}}</th>
+                <th class="text-right">{{total['StudentAidFund']}}</th>
+                <th class="text-right">{{total['HostelCharges']}}</th>
+                <th class="text-right">{{total['StudentScholarshipFund']}}</th>
+                <th class="text-right">{{total['TextBookSecurity']}}</th>
+                <th class="text-right">{{total['HonoursFund']}}</th>
+                <th class="text-right">{{total['ComputerGenICS']}}</th>
+                <th class="text-right">{{total['CSC']}}</th>
+                <th class="text-right">{{total['InformationTechnology']}}</th>
+                <th class="text-right">{{total['ComputerAp']}}</th>
+                <th class="text-right">{{total['SummerTrainingCampTrainingCharges']}}</th>
+                <th class="text-right">{{total['CollegeYearlyCharges']}}</th>
+                <th class="text-right">{{total['CollegeRunningAndMaintCharges']}}</th>
+                <th class="text-right">{{total['AddOnCourse']}}</th>
+                <th class="text-right">{{total['ParkingCharges']}}</th>
+                <th class="text-right">{{total['EnvironmentEducation']}}</th>
+                <th class="text-right">{{total['BreakageCharges']}}</th>
+                <th class="text-right">{{total['Misc']}}</th>
+                <th class="text-right">{{total['Total']}}</th>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<div class="container" *ngIf="isDayBook|| isSummary" >
+    <button [useExistingCss]="true" printSectionId="print-section" ngxPrint class="btn btn-tool-bar"
+        style="float:right"><span class="glyphicon glyphicon-print"></span></button>
+</div>

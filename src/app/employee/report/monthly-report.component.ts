@@ -24,10 +24,11 @@ export class MonthlyReportComponent implements OnInit {
   pfColHead: string = '';
   pfRate?: number;
   empPF: any;
+  ecr: any;
   title?: string;
   total?: number = 0;
   basicPayTotal?: number = 0;
-  basicPayAdminChargesTotal?:number=0;//used to store basic pay for admin charges, if basic pay <15000 consider basic pay 15000 in some case
+  basicPayAdminChargesTotal?: number = 0;//used to store basic pay for admin charges, if basic pay <15000 consider basic pay 15000 in some case
   daTotal?: number = 0;
   grossPayTotal?: number = 0;
   employeeShareTotal?: number;
@@ -44,10 +45,10 @@ export class MonthlyReportComponent implements OnInit {
   staffCategories: { value: number, label: string }[] = [];
 
   monthPickerConfig?: Partial<BsDatepickerConfig>;
-  constructor(private reportService: ReportService, private _router: Router,private staffCategoryService: StaffCategoryService) {
+  constructor(private reportService: ReportService, private _router: Router, private staffCategoryService: StaffCategoryService) {
 
     this.loaderUrl = environment.loaderUrl;
-    
+
     this.basicPayTotal = 0;
     var dt = new Date();
     this.datePickerConfig = Object.assign({},
@@ -58,16 +59,16 @@ export class MonthlyReportComponent implements OnInit {
         maxDate: new Date(),
         dateInputFormat: 'DD-MM-YYYY',
       });
-      this.monthPickerConfig={
-        containerClass: 'theme-dark-blue',
-        minMode: 'month',
-        adaptivePosition: true,
-        dateInputFormat: 'MMMM YYYY',
-      }
+    this.monthPickerConfig = {
+      containerClass: 'theme-dark-blue',
+      minMode: 'month',
+      adaptivePosition: true,
+      dateInputFormat: 'MMMM YYYY',
+    }
     this.pfMonth = new Date();
 
   }
- 
+
   ngOnInit(): void {
     this.staffCategoryService.getStaffCategories().subscribe(categories => {
       this.staffCategories = categories;
@@ -75,7 +76,7 @@ export class MonthlyReportComponent implements OnInit {
   }
   getCategoryByLabel(label: number) {
     const category = this.staffCategories.find(category => category.value === label);
-    return category ? category.label: null; // Returns the value if found, otherwise null
+    return category ? category.label : null; // Returns the value if found, otherwise null
   }
   refreshList() {
     const datepipe: DatePipe = new DatePipe('en-US');
@@ -84,7 +85,7 @@ export class MonthlyReportComponent implements OnInit {
     this.reportService.salaryHead = this.salaryHead;
     this.reportService.pfType = this.pfType;
     this.reportService.reportType = this.reportType;
-    
+
     this.reportService.getMonthlyReport().subscribe((res) => {
       //this.reportService.empPF = res as EmployeePF[];
       this.recordFound = res.length;
@@ -92,61 +93,60 @@ export class MonthlyReportComponent implements OnInit {
         this.isGenerated = false;
       this.empPF = res;
       this.title = "report for.." + this.pfMonth;
-      console.log(res);
+      //console.log(res);
       this.getSum();
       var rt = parseInt(this.reportType);
       switch (rt) {
-        
+
         case 1://95% 10% CPF
-         // this.salaryHead = "95% Grant in Aid Teaching Staff";
+          // this.salaryHead = "95% Grant in Aid Teaching Staff";
           this.isAccountable = false;
           this.pfColHead = "CPF";
           this.pfRate = 10;
           break;
         case 2://75% 10% CPF
-        //  this.salaryHead = "75% Grant in Aid Teaching Staff";
+          //  this.salaryHead = "75% Grant in Aid Teaching Staff";
           this.isAccountable = false;
           this.pfColHead = "CPF";
           this.pfRate = 10;
           break;
         case 3://95% 12% Teaching staff
-         // this.salaryHead = "95% Grant in Aid Teaching Staff";
+          // this.salaryHead = "95% Grant in Aid Teaching Staff";
           this.isAccountable = true;
           this.pfColHead = "EPF";
           this.pfRate = 12;
           break;
         case 4://95% 12% Non Teaching Staff
-         // this.salaryHead = "95% Grant in Aid Non Teaching Staff";
+          // this.salaryHead = "95% Grant in Aid Non Teaching Staff";
           this.isAccountable = true;
           this.pfColHead = "EPF";
           this.pfRate = 12;
           break;
-        case 5://management Teaching Staff 12%
-         // this.salaryHead = "Management Teaching Staff Regular";
+        case 5://UG Self Finance Teaching Staff-1
+          // this.salaryHead = "Management Teaching Staff Regular";
           this.isAccountable = true;
           this.pfColHead = "EPF";
           this.pfRate = 12;
           break;
         case 6:// Innovative staff
-          //this.salaryHead = "Innovative Teaching Staff";
           this.isAccountable = true;
           this.pfColHead = "EPF";
           this.pfRate = 12;
           break;
         case 7://  Management Education Staff
-        //  this.salaryHead = "Management Education Department";
+          //  this.salaryHead = "Management Education Department";
           this.isAccountable = true;
           this.pfColHead = "EPF";
           this.pfRate = 12;
           break;
         case 8://Management  Non Teaching  staff
-        //  this.salaryHead = "Management Non Teaching Staff";
+          //  this.salaryHead = "Management Non Teaching Staff";
           this.isAccountable = true;
           this.pfColHead = "EPF";
           this.pfRate = 12;
           break;
         case 9://Casual Staff
-        //  this.salaryHead = "Casual Staff";
+          //  this.salaryHead = "Casual Staff";
           this.isAccountable = true;
           this.pfColHead = "EPF";
           this.pfRate = 12;
@@ -157,7 +157,18 @@ export class MonthlyReportComponent implements OnInit {
           this.pfRate = 10;
           break;
         case 11://management Teaching Staff 12% -3 Teachers
-         // this.salaryHead = "Management Teaching Staff Regular";
+          // this.salaryHead = "Management Teaching Staff Regular";
+          this.isAccountable = true;
+          this.pfColHead = "EPF";
+          this.pfRate = 12;
+          break;
+        case 12://PG Self Finance Teaching Staff-2
+          this.isAccountable = true;
+          this.pfColHead = "EPF";
+          this.pfRate = 12;
+
+          break;
+        case 13://UG Self Finance Teaching Staff-2
           this.isAccountable = true;
           this.pfColHead = "EPF";
           this.pfRate = 12;
@@ -186,7 +197,7 @@ export class MonthlyReportComponent implements OnInit {
     this.employerShareTotal = 0;
     this.pfTotal = 0;
     this.epsTotal = 0;
-    this.basicPayAdminChargesTotal=0;
+    this.basicPayAdminChargesTotal = 0;
     var rt = parseInt(this.reportType);
     for (var i = 0; i < this.empPF.length; i++) {
       this.basicPayTotal += this.empPF[i].basicPay;
@@ -196,25 +207,25 @@ export class MonthlyReportComponent implements OnInit {
       this.employerShareTotal += this.empPF[i].employerShare;
       this.pfTotal += this.empPF[i].totalPF;
       this.epsTotal += this.empPF[i].eps;
-     
+
       if (rt == 3)
-        this.basicPayAdminChargesTotal+=this.empPF[i].basicPay;//<15000?15000:this.empPF[i].basicPay;
+        this.basicPayAdminChargesTotal += this.empPF[i].basicPay;//<15000?15000:this.empPF[i].basicPay;
       else if (rt == 4)
-        this.basicPayAdminChargesTotal+=this.empPF[i].basicPay<15000?15000:this.empPF[i].basicPay;
-      else if(rt==5)
-        this.basicPayAdminChargesTotal+=this.empPF[i].basicPay>15000?15000:this.empPF[i].basicPay;
-      else if(rt==6)
-        this.basicPayAdminChargesTotal+=this.empPF[i].basicPay>15000?15000:this.empPF[i].basicPay;
-      else if(rt==7)
-        this.basicPayAdminChargesTotal+=this.empPF[i].basicPay>15000?15000:this.empPF[i].basicPay;
-      else if(rt==8)
-        this.basicPayAdminChargesTotal+=this.empPF[i].basicPay>15000?15000:this.empPF[i].basicPay;
-      else if(rt==9)
-        this.basicPayAdminChargesTotal+=this.empPF[i].basicPay>15000?15000:this.empPF[i].basicPay;
+        this.basicPayAdminChargesTotal += this.empPF[i].basicPay < 15000 ? 15000 : this.empPF[i].basicPay;
+      else if (rt == 5)
+        this.basicPayAdminChargesTotal += this.empPF[i].basicPay > 15000 ? 15000 : this.empPF[i].basicPay;
+      else if (rt == 6)
+        this.basicPayAdminChargesTotal += this.empPF[i].basicPay > 15000 ? 15000 : this.empPF[i].basicPay;
+      else if (rt == 7)
+        this.basicPayAdminChargesTotal += this.empPF[i].basicPay > 15000 ? 15000 : this.empPF[i].basicPay;
+      else if (rt == 8)
+        this.basicPayAdminChargesTotal += this.empPF[i].basicPay > 15000 ? 15000 : this.empPF[i].basicPay;
+      else if (rt == 9)
+        this.basicPayAdminChargesTotal += this.empPF[i].basicPay > 15000 ? 15000 : this.empPF[i].basicPay;
     }
-    this.adminCharges=Math.round(this.basicPayAdminChargesTotal * .5/100);
+    this.adminCharges = Math.round(this.basicPayAdminChargesTotal * .5 / 100);
     var rt = parseInt(this.reportType);
-    console.log(this.adminCharges);
+    //console.log(this.adminCharges);
     //this.adminCharges = Math.round(this.employeeShareTotal * .05);
     if (this.adminCharges < 500)
       this.adminCharges = 500;
@@ -226,6 +237,49 @@ export class MonthlyReportComponent implements OnInit {
     window.print();
     document.body.innerHTML = originalContents;
   }
+  generateECR() {
+    const datepipe: DatePipe = new DatePipe('en-US');
+    const monthYear = datepipe.transform(this.pfMonth, 'yyyy-MM');
+    const pfMonth = monthYear == null ? '' : monthYear;
+    this.reportService.getECR(pfMonth + '', this.reportType).subscribe((res => {
+      this.ecr = res;
+      //console.log(this.ecr);
+      this.downloadTextFile(this.ecr,pfMonth+'_'+this.reportType);
+    }))
+  }
+
+  downloadTextFile(data: any[], filename: string = 'ecr_data.txt') {
+     if (!Array.isArray(data) || data.length === 0) {
+    console.error('No data available to export.');
+    return;
+  }
+    // Get all keys from the first object in exact order
+    const keys = Object.keys(data[0]);
+
+    // Build text rows with all keys, no header
+    const textRows = data.map(row =>
+      keys.map(key => {
+        const value = row[key] ?? '';
+        return `${value}`; // Wrap in quotes to handle commas safely
+      }).join('#~#')
+    );
+
+    const textContent = textRows.join('\r\n');
+
+    // Create Blob and trigger download
+    const blob = new Blob([textContent], { type: 'text/plain;charset=utf-8;' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+
+
+
   clear(): void {
     this.isGenerated = false;
     //console.log(this.isGenerated);

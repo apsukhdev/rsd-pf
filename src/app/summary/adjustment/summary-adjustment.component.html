@@ -1,0 +1,184 @@
+<div class="container">
+    <form [formGroup]="summaryForm">
+        <div class="panel panel-primary">
+            <div class="panel-heading">Summary Adjustment</div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-sm-2 md-2 form-group">
+                        <label for="sessionId" class="control-label">Select Session</label>
+                        <select class="form-control" formControlName="sessionId">
+                            <option value="-1" select>Select</option>
+                            <option *ngFor="let session of sessions" value="{{session.sessionId}}">
+                                {{session.sessionName}}
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-sm-2 md-2 form-group">
+                        <label for="sessionId" class="control-label">Roll No</label>
+                        <input type="text" class="form-control" formControlName="rollNo">
+                    </div>
+                    <div class="col-sm-2 md-2 form-group">
+                        <label for="sessionId" class="control-label">&nbsp;</label>
+                        <button (click)="getPayments()" type="submit"
+                            class="btn btn-default form-control">Payment Detail</button>
+                    </div>
+                    <div class="col-sm-3 md-2 form-group">
+                        <label for="sessionId" class="control-label">&nbsp;</label>
+                        <button (click)="getSummaryAndSubHeadFees()" type="submit"
+                            class="btn btn-default form-control">Search Summary Sub Head</button>
+                    </div>
+                    <div class="col-sm-3 md-2 form-group">
+                        <label  class="control-label">&nbsp;</label>
+                        <button (click)="setSummaryAdjustment()" type="submit"
+                            class="btn btn-default form-control" [disabled]="isSummarySaved">Summary Adjustment</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- {{summaryForm.value|json}} -->
+    </form>
+    <div *ngIf="showLoadingIndicator">
+        <img src="{{loaderUrl}}" width="400px">
+    </div>
+   
+
+</div>
+<div class="container">
+    <div class="row">
+        <div class="col-sm-4 md-4 form-group">
+            <table *ngIf="isStudentClass" class="table table-hover display"
+                style="max-width: 400px;min-width: 250px;">
+                <tbody>
+                    <tr>
+                        <td>Roll No.</td>
+                        <td>:</td>
+                        <td>{{scps.RollNo}}</td>
+                    </tr>
+                    <tr>
+                        <td>Adm. Date</td>
+                        <td>:</td>
+                        <td>{{scps.DOA|date:"dd-MM-yyyy"}}</td>
+                    </tr>
+                    <tr>
+                        <td>Adm. Type</td>
+                        <td>:</td>
+                        <td>{{scps.AdmissionType}}</td>
+                    </tr>
+                    <tr>
+                        <td>Total Fee</td>
+                        <td>:</td>
+                        <td>{{scps.TotalAmount}}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-8 md-8 form-group">
+            <table *ngIf="isStudentPayment" class="table table-hover display">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Receipt No.</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Payment Mode</th>
+                        <th>Summary Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Loop through StudentPayments -->
+                    <tr *ngFor="let sp of scps.StudentPayments; let i = index">
+                        <td>{{i+1}}.</td>
+                        <td>{{ sp.RecieptNo }}</td>
+                        <td>{{ sp.TDate |date:"dd-MM-yyyy"}}</td>
+                        <td>{{ sp.Amount }}</td>
+                        <td>{{ sp.PaymentMode }}</td>
+                        <td>
+                            <!-- Nested table for Summaries -->
+                            <table class="table table-hover display trHeight">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>SubHead</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Priority</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let summary of sp.Summaries; let j = index">
+                                        <td>{{j+1}}.</td>
+                                        <td>{{ summary.SubHead?.SName }}</td>
+                                        <td>{{ summary.Amount }}</td>
+                                        <td>{{ summary.Status }}</td>
+                                        <td>{{ summary.SubHead?.Priority }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="col-sm-4 md-4 form-group">
+            <table *ngIf="isStudentPayment" class="table table-hover display"
+                style="max-width: 400px;min-width: 200px;">
+                <thead>
+                    <tr>
+                        <th colspan="3">Sub Head Detail<br /></th>
+                    </tr>
+                    <tr>
+                        <th>#</th>
+                        <th>Head</th>
+                        <th *ngIf="isFreshAmount">Fresh Amount</th>
+                        <th *ngIf="isOldAmount">Old Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let sh of shf;let c=index">
+                        <td>{{c+1}}</td>
+                        <td>{{sh.SubHead?.SName}}</td>
+                        <td *ngIf="isFreshAmount" class="text-right">{{sh.FreshAmount}}</td>
+                        <td *ngIf="isOldAmount" class="text-right">{{sh.OldAmount}}</td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12 form-group">
+            <table *ngIf="isSummaryAndSubHeadFees" class="table table-hover display" style="max-width: 600px;min-width: 200px;">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Sub Head</th>
+                        <th *ngIf="isFreshAmount" class="text-right">Fresh Amount</th>
+                        <th *ngIf="isOldAmount" class="text-right">Old Amount</th>
+                        <th class="text-right">Summary Amount</th>
+                        <th class="text-right">Balance Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let sshf of summarySubHeadFees;let i=index">
+                        <td>{{i+1}}</td>
+                        <td>{{sshf.SName}}</td>
+                        <td *ngIf="isFreshAmount" class="text-right">{{sshf.FreshAmount}}</td>
+                        <td *ngIf="isOldAmount" class="text-right">{{sshf.OldAmount}}</td>
+                        <td class="text-right">{{sshf.SummaryAmount}}</td>
+                        <td *ngIf="isFreshAmount" class="text-right">{{sshf.FreshAmount-sshf.SummaryAmount}}</td>
+                        <td *ngIf="isOldAmount" class="text-right">{{sshf.OldAmount-sshf.SummaryAmount}}</td>
+                 
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

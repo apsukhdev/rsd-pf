@@ -62,12 +62,13 @@
           </ul>
         </li>
 
-        <li class="dropdown" *ngIf="isSalary || isAdmin">
+        <li class="dropdown" *ngIf="isLeave || isAdmin">
           <a class="dropdown-toggle" data-toggle="dropdown" href="#">Leave
             <span class="caret"></span></a>
           <ul class="dropdown-menu">
             <li><a routerLink="/leave-master" href="#">Leave Master</a></li>
             <li><a routerLink="/grant-leave" href="#">Grant Leave</a></li>
+            <li><a routerLink="/show-leave" href="#">Leave History</a></li>
           </ul>
         </li>
 

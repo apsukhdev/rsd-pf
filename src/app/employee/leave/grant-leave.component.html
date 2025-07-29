@@ -31,7 +31,8 @@
                     </div>
                     <div class="col-md-3 form-group">
                         <label for="month" class="control-label">Leave Type</label>
-                        <select class="form-control" id="leaveType" name="leaveType" [(ngModel)]="leaveType" #leaveTypeControl="ngModel">
+                        <select class="form-control" id="leaveType" name="leaveType" [(ngModel)]="leaveType"
+                            #leaveTypeControl="ngModel">
                             <option value="-1">Select</option>
                             <option *ngFor="let lt of leaveTypes;let i=index" value="{{lt.id}}">
                                 {{i+1}}. {{lt.name}}
@@ -39,7 +40,7 @@
                         </select>
                         <div *ngIf="leaveTypeControl.invalid && leaveTypeControl.touched" class="text-danger">
                             Please select Leave Type.
-                          </div>
+                        </div>
                     </div>
                     <div class="col-md-3 form-group">
                         <label for="leaveCount" class="control-label">Leave Specific</label>
@@ -55,7 +56,7 @@
                     </div>
                     <div class="col-md-3 form-group">
                         <label for="startDate" class="control-label">Start Date</label>
-                        <input type="date" class="form-control" name="startDate" [(ngModel)]="startDate">
+                        <input type="date" class="form-control" id="startDate" name="startDate" [(ngModel)]="startDate">
                     </div>
                     <div class="col-md-3 form-group">
                         <label for="endDate" class="control-label">End Date</label>
@@ -84,7 +85,7 @@
                 </div>
                 <div class="panel-footer">
                     <div class="form-group col-sm-3">
-                        <button type="submit" class="btn btn-info"> Save </button>
+                        <button type="submit" class="btn btn-info"> {{button}} </button>
                     </div>
                     <p>&nbsp;</p>
                 </div>
@@ -94,31 +95,57 @@
             <div class="panel panel-info">
                 <div class="panel-heading">Leave History</div>
                 <div class="panel-body" style="font-size:12px;">
-                    <div *ngIf="employeeLeavesAllocated">
-                        <!-- <p><u>Remaining Leaves</u></p> -->
-                        <div *ngFor="let leave of employeeLeavesAllocated">
-                            <p><b>Casual: </b>{{leave.casual}}</p>
-                            <p><b>Medical: </b>{{leave.medical}}</p>
-                            <p><b>Earned: </b>{{leave.earned}}</p>
-                            <p><b>{{leave.remarks}}</b>
+                    
+                        <div *ngIf="employeeLeavesAllocated && employeeLeavesBalance">
+                            <p>
+                                <b>Casual:</b>
+                                {{employeeLeavesAllocated[0].casual}} -
+                                {{(employeeLeavesAllocated[0].casual - employeeLeavesBalance[0].casual) |
+                                number:'1.0-0'}} =
+                                <b>{{employeeLeavesBalance[0].casual | number:'1.0-0'}}</b>
+                            </p>
+                            <p>
+                                <b>Medical:</b>
+                                {{employeeLeavesAllocated[0].medical}} -
+                                {{(employeeLeavesAllocated[0].medical - employeeLeavesBalance[0].medical) |
+                                number:'1.0-0'}} =
+                                <b>{{employeeLeavesBalance[0].medical | number:'1.0-0'}}</b>
+                            </p>
+                            <p>
+                                <b>Earned:</b>
+                                {{employeeLeavesAllocated[0].earned}} -
+                                {{(employeeLeavesAllocated[0].earned - employeeLeavesBalance[0].earned) |
+                                number:'1.0-0'}} =
+                                <b>{{employeeLeavesBalance[0].earned | number:'1.0-0'}}</b>
+                            </p>
+                        
+
+                        <p><b>{{employeeLeavesAllocated[0].remarks}}</b>
+                         
+                        </p>
                         </div>
-                        <p><u>Leaves Taken</u></p>
-                        <!-- <div *ngFor="let leave of employeeLeavesRemaining">
+                    
+                    <p><u>Leaves Taken</u></p>
+                    <!-- <div *ngFor="let leave of employeeLeavesRemaining">
                             <p><b>Casual: </b>{{leave.casual}}</p>
                             <p><b>Medical: </b>{{leave.medical}}</p>
                             <p><b>Earned: </b>{{leave.earned}}</p>
                             <p><b>{{leave.remarks}}</b>
                         </div> -->
-                        <div *ngIf="employeeLeavesTaken">
-                            <div *ngFor="let lt of employeeLeavesTaken">
-                                <p><b>{{lt.name}}</b>: {{lt.startDate|date:'dd-MM-yy'}} to
-                                    {{lt.endDate|date:'dd-MM-yy'}}</p>
-                            </div>
+                    <div *ngIf="employeeLeavesTaken">
+                        <div *ngFor="let lt of employeeLeavesTaken">
+                            <p><b>{{lt.name}}</b>: {{lt.startDate|date:'dd-MM-yy'}} to
+                                {{lt.endDate|date:'dd-MM-yy'}}
+                               
+                                <a (click)="edit(lt)"><span class="glyphicon glyphicon-edit"></span></a>
+                                <br/>
+                                 &nbsp;&nbsp;<i style="font-size:-4;color:rgb(226, 66, 178)">{{lt.remarks}}</i>
+                            </p>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </form>
+</form>
 </div>
 <!-- {{leaveForm.value|json}} -->

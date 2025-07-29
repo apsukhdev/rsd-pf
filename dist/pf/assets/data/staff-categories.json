@@ -1,0 +1,16 @@
+[
+    { "value": 1, "label": "GIA 95% Teaching CPF-10% of Basic" },
+    { "value": 2, "label": "GIA 75% Teaching CPF-10% of Basic" },
+    { "value": 10, "label": "GIA 75% Non Teaching CPF-10% of Basic" },
+    { "value": 3, "label": "GIA 95% Teaching EPF-12% of Basic+DA" },
+    { "value": 4, "label": "GIA 95% Non Teaching EPF-12% of Basic+DA" },
+    { "value": 5, "label": "UG Self Finance Teaching Staff-1" },
+    { "value": 13, "label": "UG Self Finance Teaching Staff-2" },
+    { "value": 6, "label": "PG Self Finance Teaching Staff-1" },
+    { "value": 12, "label": "PG Self Finance Teaching Staff-2" },
+    { "value": 11, "label": "PG Self Finance-3 Teachers" },
+    { "value": 8, "label": "Management Non Teaching Staff" },
+    { "value": 9, "label": "Casual Staff" }
+  ]
+ 
+

@@ -84,7 +84,10 @@ export class AuthenticationService {
     public isSalary(): boolean {
         return this.getUserRole() === Role.Salary;
     }
-    isFee(): boolean {
+    public isFee(): boolean {
         return this.getUserRole() === Role.Fee;
+    }
+    public isLeave(): boolean {
+        return this.getUserRole() === Role.Leave;
     }
 }

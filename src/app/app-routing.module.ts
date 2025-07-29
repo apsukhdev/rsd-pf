@@ -19,6 +19,7 @@ import { Role } from './_models';
 import { LeaveMasterComponent } from './employee/leave/leave-master.component';
 import { GrantLeaveComponent } from './employee/leave/grant-leave.component';
 import { AttachmentComponent } from './employee/leave/attachment.component';
+import { ShowLeaveComponent } from './employee/leave/show-leave.component';
 import { SummaryAdjustmentComponent } from './summary/adjustment/summary-adjustment.component';
 import { GetSummaryComponent } from './summary/get-summary/get-summary.component';
 
@@ -85,11 +86,15 @@ const routes: Routes = [
   },
   {
     path: 'leave-master', component: LeaveMasterComponent,
-    canActivate: [AuthGuard], data: { roles: [Role.Salary, Role.Admin] }
+    canActivate: [AuthGuard], data: { roles: [Role.Leave, Role.Admin] }
   },
   {
     path: 'grant-leave', component: GrantLeaveComponent,
-    canActivate: [AuthGuard], data: { roles: [Role.Salary, Role.Admin] }
+    canActivate: [AuthGuard], data: { roles: [Role.Leave, Role.Admin] }
+  },
+  {
+    path: 'show-leave', component: ShowLeaveComponent,
+    canActivate: [AuthGuard], data: { roles: [Role.Leave, Role.Admin] }
   },
   {
     path: 'attachment/:empId/:empName', component: AttachmentComponent,
